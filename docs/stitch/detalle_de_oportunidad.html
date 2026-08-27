@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+
+<html lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Detalle de Oportunidad</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Source+Serif+4:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#1e1b17",
+                        "ok-text": "#166534",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container": "#f4ece8",
+                        "danger-bg": "#fef2f2",
+                        "tertiary-container": "#724b4e",
+                        "tertiary": "#583437",
+                        "on-background": "#1e1b19",
+                        "on-primary-fixed-variant": "#304d3c",
+                        "on-tertiary-fixed": "#301316",
+                        "on-primary-container": "#b2d3bc",
+                        "inverse-surface": "#33302d",
+                        "on-secondary-fixed-variant": "#4a4641",
+                        "primary-fixed-dim": "#aeceb8",
+                        "danger-text": "#b91c1c",
+                        "on-error-container": "#93000a",
+                        "inverse-primary": "#aeceb8",
+                        "on-error": "#ffffff",
+                        "tertiary-fixed": "#ffdadb",
+                        "surface-container-highest": "#e9e1dd",
+                        "wait-bg": "#fff7ed",
+                        "error": "#ba1a1a",
+                        "outline": "#727973",
+                        "error-container": "#ffdad6",
+                        "primary": "#284434",
+                        "surface": "#fffdf8",
+                        "secondary-fixed": "#e8e1db",
+                        "surface-container-high": "#eee7e3",
+                        "surface-tint": "#486552",
+                        "surface-variant": "#e9e1dd",
+                        "on-tertiary-container": "#f2bec1",
+                        "ok-bg": "#ecfdf3",
+                        "primary-container": "#3f5c4a",
+                        "on-secondary": "#ffffff",
+                        "surface-container-low": "#faf2ee",
+                        "on-primary-fixed": "#032012",
+                        "inverse-on-surface": "#f7efeb",
+                        "on-tertiary-fixed-variant": "#623d40",
+                        "secondary-fixed-dim": "#ccc5bf",
+                        "secondary-container": "#e5ded8",
+                        "surface-dim": "#e0d8d5",
+                        "on-tertiary": "#ffffff",
+                        "line": "#e7e0d4",
+                        "on-primary": "#ffffff",
+                        "tertiary-fixed-dim": "#edbabd",
+                        "secondary": "#625e59",
+                        "bg": "#f3eee4",
+                        "surface-bright": "#fff8f5",
+                        "outline-variant": "#c2c8c1",
+                        "on-surface": "#1e1b19",
+                        "background": "#fff8f5",
+                        "on-surface-variant": "#424843",
+                        "wait-text": "#9a3412",
+                        "on-secondary-container": "#66625d",
+                        "primary-fixed": "#c9ead3"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-max": "1152px",
+                        "gutter": "1rem",
+                        "form-max": "768px",
+                        "margin-mobile": "1.25rem",
+                        "margin-desktop": "2rem",
+                        "map-max": "1280px"
+                    },
+                    "fontFamily": {
+                        "headline-sm": ["\"Source Serif 4\""],
+                        "body-lg": ["Inter"],
+                        "headline-lg": ["\"Source Serif 4\""],
+                        "headline-lg-mobile": ["\"Source Serif 4\""],
+                        "label-sm": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "label-md": ["Inter"],
+                        "headline-md": ["\"Source Serif 4\""],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-md": ["14px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.bg');
+            color: theme('colors.on-background');
+        }
+        .editorial-border {
+            border: 1px solid theme('colors.line');
+            box-shadow: 0 1px 2px rgb(28 25 23 / 6%);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-0 pt-16 md:pt-24 font-body-md text-body-md text-on-surface">
+<!-- TopNavBar -->
+<nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 bg-surface dark:bg-inverse-surface border-b border-line dark:border-outline-variant shadow-sm hidden md:flex">
+<div class="flex items-center gap-8">
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-inverse-primary">Hostely</span>
+<div class="flex gap-6">
+<a class="text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-surface-container dark:hover:bg-surface-container-highest transition-colors font-label-md text-label-md py-4" href="#">Hostelero</a>
+<a class="text-primary dark:text-inverse-primary font-bold border-b-2 border-primary dark:border-inverse-primary pb-1 font-label-md text-label-md py-4 mt-[2px]" href="#">Distribuidor</a>
+<a class="text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-surface-container dark:hover:bg-surface-container-highest transition-colors font-label-md text-label-md py-4" href="#">Admin</a>
+</div>
+</div>
+<div class="flex items-center gap-4 text-primary dark:text-inverse-primary">
+<button class="hover:bg-surface-container p-2 rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="hover:bg-surface-container p-2 rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+</button>
+<button class="hover:bg-surface-container p-2 rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+</button>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop mt-8">
+<!-- Back Navigation (Task-focused) -->
+<div class="mb-6">
+<a class="inline-flex items-center gap-2 text-on-surface-variant hover:text-on-surface transition-colors font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                Volver a Oportunidades
+            </a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+<!-- Left Column: Business Details -->
+<div class="md:col-span-8 space-y-6">
+<!-- Header Card -->
+<div class="bg-surface editorial-border rounded-xl p-6 md:p-8">
+<div class="flex justify-between items-start mb-6">
+<div>
+<span class="inline-flex items-center gap-1 bg-surface-container px-2 py-1 rounded-full font-label-sm text-label-sm text-on-surface-variant mb-4">
+<span class="material-symbols-outlined text-[14px]">restaurant</span>
+                                Restaurante Tradicional
+                            </span>
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-2">Restaurante El Rincón Gallego</h1>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">location_on</span>
+                                Santiago de Compostela, A Coruña
+                            </p>
+</div>
+<div class="text-right">
+<span class="block font-label-sm text-label-sm text-on-surface-variant">Ticket Medio</span>
+<span class="font-headline-sm text-headline-sm text-primary">35€ - 50€</span>
+</div>
+</div>
+<div class="prose prose-sm md:prose-base text-on-surface-variant max-w-none mb-8 font-body-md text-body-md">
+<p>Establecimiento histórico en el centro buscando renovar su carta de vinos y proveedores de marisco fresco. Alta rotación durante fines de semana y temporada de verano. Interesados en productos locales de Km 0 y denominaciones de origen gallegas.</p>
+</div>
+<!-- Needs Grid -->
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-4 border-b border-line pb-2">Necesidades Actuales</h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="flex items-start gap-3 p-4 bg-surface-bright rounded-lg border border-line">
+<span class="material-symbols-outlined text-primary mt-1">wine_bar</span>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Vinos D.O. Rías Baixas</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Volumen estimado: 50 cajas/mes</p>
+</div>
+</div>
+<div class="flex items-start gap-3 p-4 bg-surface-bright rounded-lg border border-line">
+<span class="material-symbols-outlined text-primary mt-1">set_meal</span>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Marisco Fresco</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Entrega diaria prioritaria</p>
+</div>
+</div>
+<div class="flex items-start gap-3 p-4 bg-surface-bright rounded-lg border border-line">
+<span class="material-symbols-outlined text-primary mt-1">coffee</span>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Café de Especialidad</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Buscando tostador local</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Gallery / Map placeholder -->
+<div class="bg-surface editorial-border rounded-xl p-4 h-[300px] overflow-hidden relative">
+<img class="w-full h-full object-cover rounded-lg" data-alt="A stylized, editorial-style map of Santiago de Compostela highlighting the historic center. The map uses organic, muted colors typical of a Galician landscape, with deep greens, soft whites, and ink-like dark roads. A subtle marker indicates the restaurant's location. The aesthetic is clean, flat, and tactile, resembling a high-quality physical map printed on heavy paper." data-location="Santiago de Compostela" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCaxYzaam4eyMjDdQdZGAcwKqAdwdO6m96I2fm2M7_6womWO_FEwwOGR-VeS6jI5yMbevLtv6PX0GLdbkujE1hZ3PHuldja3adlgbpx9AaCF5MqcPEe2dDJiNrUaNPeOVCyIw2z9W-OeQ7P3P-9rxIxF0PssdnJF35cqvAPluKQzvbOMwaeHXGH0jUkQjpI96Uf5X_2UAJolWmMlO_tvvutuc8OjwdZY42rJJ5g3iMe_oInyq4XkAa9"/>
+</div>
+</div>
+<!-- Right Column: Action / Status Panel -->
+<div class="md:col-span-4 space-y-6">
+<!-- State 1: Locked (Uncomment to view locked state) -->
+<!--
+                <div class="bg-surface editorial-border rounded-xl p-6 text-center">
+                    <div class="w-16 h-16 bg-surface-container rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="material-symbols-outlined text-[32px] text-on-surface-variant">lock</span>
+                    </div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Contacto Oculto</h3>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant mb-6">Desbloquea esta oportunidad para acceder a los datos de contacto del hostelero y enviarle tu catálogo.</p>
+                    
+                    <button class="w-full bg-primary text-on-primary font-label-md text-label-md py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-primary-container transition-colors shadow-sm mb-4">
+                        <span class="material-symbols-outlined text-[18px]">key</span>
+                        Aceptar conexión · 10 créditos
+                    </button>
+                    
+                    <div class="flex items-center justify-between px-4 py-3 bg-surface-bright border border-line rounded-lg">
+                        <span class="font-body-sm text-body-sm text-on-surface-variant">Saldo actual</span>
+                        <span class="font-label-md text-label-md text-on-surface flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px] text-tertiary">toll</span>
+                            45 créditos
+                        </span>
+                    </div>
+                </div>
+                -->
+<!-- State 2: Unlocked -->
+<div class="bg-surface editorial-border rounded-xl p-6">
+<div class="flex items-center justify-between mb-6 pb-4 border-b border-line">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Contacto Desbloqueado</h3>
+<span class="bg-ok-bg text-ok-text font-label-sm text-label-sm px-2 py-1 rounded-full flex items-center gap-1 border border-[#bbf7d0]">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                            Conectado
+                        </span>
+</div>
+<div class="space-y-4 mb-8">
+<div>
+<span class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Nombre del responsable</span>
+<span class="font-body-md text-body-md text-on-surface">Manuel Domínguez</span>
+</div>
+<div>
+<span class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Teléfono</span>
+<span class="font-body-md text-body-md text-on-surface">+34 600 000 000</span>
+</div>
+<div>
+<span class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Email</span>
+<span class="font-body-md text-body-md text-on-surface break-all">manuel.d@elrincongallego.es</span>
+</div>
+</div>
+<div class="space-y-3">
+<button class="w-full bg-primary text-on-primary font-label-md text-label-md py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-primary-container transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]">send</span>
+                            Enviar ficha y catálogo
+                        </button>
+<div class="bg-surface-container-low border border-line rounded-lg p-3 flex gap-2 items-start">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant mt-0.5">info</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-xs">
+                                El envío se realizará a través de nuestro sistema automatizado (Mailpit). Recibirás una copia.
+                            </p>
+</div>
+</div>
+</div>
+<!-- Report Action -->
+<button class="w-full bg-surface border border-line text-on-surface font-label-md text-label-md py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-danger-bg hover:text-danger-text hover:border-danger-text transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]">flag</span>
+                    Reportar negocio (Local fantasma)
+                </button>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) - Hidden as this is a specific detail view, not a primary destination -->
+<!-- Preserved for structure if needed, but suppressed based on Contextual State logic -->
+</body></html>

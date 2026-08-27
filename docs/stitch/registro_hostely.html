@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Hostely - Registro</title>
+<!-- Google Fonts: Inter & Source Serif 4 -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config injected from Style Guidance -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-primary": "#aeceb8",
+                        "tertiary-fixed-dim": "#edbabd",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed-dim": "#ccc5bf",
+                        "on-tertiary-fixed": "#301316",
+                        "primary-fixed-dim": "#aeceb8",
+                        "background": "#fff8f5",
+                        "primary": "#284434",
+                        "on-secondary-fixed": "#1e1b17",
+                        "tertiary": "#583437",
+                        "on-primary-fixed-variant": "#304d3c",
+                        "inverse-on-surface": "#f7efeb",
+                        "surface-container": "#f4ece8",
+                        "wait-bg": "#fff7ed",
+                        "surface-bright": "#fff8f5",
+                        "danger-text": "#b91c1c",
+                        "primary-fixed": "#c9ead3",
+                        "secondary": "#625e59",
+                        "secondary-fixed": "#e8e1db",
+                        "on-tertiary-container": "#f2bec1",
+                        "on-background": "#1e1b19",
+                        "danger-bg": "#fef2f2",
+                        "outline-variant": "#c2c8c1",
+                        "on-primary": "#ffffff",
+                        "surface-dim": "#e0d8d5",
+                        "surface-container-low": "#faf2ee",
+                        "line": "#e7e0d4",
+                        "inverse-surface": "#33302d",
+                        "bg": "#f3eee4",
+                        "on-surface-variant": "#424843",
+                        "wait-text": "#9a3412",
+                        "on-error": "#ffffff",
+                        "ok-bg": "#ecfdf3",
+                        "secondary-container": "#e5ded8",
+                        "surface-container-high": "#eee7e3",
+                        "surface-variant": "#e9e1dd",
+                        "surface-tint": "#486552",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "ok-text": "#166534",
+                        "primary-container": "#3f5c4a",
+                        "surface": "#fffdf8",
+                        "on-primary-container": "#b2d3bc",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed": "#ffdadb",
+                        "on-error-container": "#93000a",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed-variant": "#4a4641",
+                        "on-primary-fixed": "#032012",
+                        "outline": "#727973",
+                        "tertiary-container": "#724b4e",
+                        "surface-container-highest": "#e9e1dd",
+                        "on-secondary-container": "#66625d",
+                        "on-surface": "#1e1b19",
+                        "on-tertiary-fixed-variant": "#623d40"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "form-max": "768px",
+                        "margin-desktop": "2rem",
+                        "map-max": "1280px",
+                        "gutter": "1rem",
+                        "margin-mobile": "1.25rem",
+                        "container-max": "1152px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "headline-lg": ["\"Source Serif 4\""],
+                        "headline-sm": ["\"Source Serif 4\""],
+                        "headline-md": ["\"Source Serif 4\""],
+                        "headline-lg-mobile": ["\"Source Serif 4\""],
+                        "label-sm": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-md": ["14px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .shadow-soft { box-shadow: 0 1px 2px rgb(28 25 23 / 6%); }
+    </style>
+</head>
+<body class="bg-bg text-on-background min-h-screen flex items-center justify-center p-margin-mobile md:p-margin-desktop font-body-md text-body-md">
+<!-- Note: TopNavBar and BottomNavBar suppressed as this is a transactional Auth screen -->
+<main class="w-full max-w-container-max mx-auto">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter md:gap-margin-desktop items-center">
+<!-- Value Proposition (Left Column) -->
+<div class="flex flex-col gap-6 md:pr-12">
+<div>
+<h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mb-2">Únete a Hostely</h1>
+<p class="font-body-lg text-body-lg text-secondary">La red profesional para la hostelería gallega. Conecta directamente, sin intermediarios.</p>
+</div>
+<div class="flex flex-col gap-4">
+<!-- Bullet 1 -->
+<div class="flex items-start gap-4">
+<div class="mt-1 flex-shrink-0 w-8 h-8 rounded-full bg-surface-container flex items-center justify-center border border-line shadow-soft">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">restaurant</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Hostelero: Encuentra proveedores de tu zona. Es gratis.</h3>
+<p class="font-body-sm text-body-sm text-secondary mt-1">Accede a un catálogo local de confianza diseñado para tus necesidades diarias.</p>
+</div>
+</div>
+<!-- Bullet 2 -->
+<div class="flex items-start gap-4">
+<div class="mt-1 flex-shrink-0 w-8 h-8 rounded-full bg-surface-container flex items-center justify-center border border-line shadow-soft">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">local_shipping</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Distribuidor: Solo pagas cuando un hostelero te ha pedido contacto.</h3>
+<p class="font-body-sm text-body-sm text-secondary mt-1">Modelo transparente. Sin cuotas fijas abusivas ni costes ocultos.</p>
+</div>
+</div>
+<!-- Bullet 3 -->
+<div class="flex items-start gap-4">
+<div class="mt-1 flex-shrink-0 w-8 h-8 rounded-full bg-surface-container flex items-center justify-center border border-line shadow-soft">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">handshake</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Comunidad HORECA</h3>
+<p class="font-body-sm text-body-sm text-secondary mt-1">Una herramienta pensada por y para profesionales del sector.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Registration Form (Right Column) -->
+<div class="bg-surface border border-line rounded-xl shadow-soft p-6 md:p-8 w-full max-w-form-max mx-auto">
+<form class="flex flex-col gap-6">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface mb-6 border-b border-line pb-4">Crear cuenta</h2>
+</div>
+<!-- Role Selector -->
+<div class="flex flex-col gap-2">
+<span class="font-label-md text-label-md text-on-surface">Soy un...</span>
+<div class="grid grid-cols-2 gap-4">
+<label class="relative flex cursor-pointer rounded-lg border border-line bg-surface p-4 shadow-soft hover:bg-surface-container-low transition-colors">
+<input checked="" class="peer sr-only" name="role" type="radio" value="hostelero"/>
+<div class="flex flex-col items-center justify-center gap-2 w-full peer-checked:text-primary">
+<span class="material-symbols-outlined peer-checked:text-primary text-secondary" style="font-variation-settings: 'FILL' 1;">storefront</span>
+<span class="font-label-md text-label-md peer-checked:text-primary text-on-surface">Hostelero</span>
+</div>
+<span class="absolute inset-0 rounded-lg border-2 border-transparent peer-checked:border-primary pointer-events-none"></span>
+</label>
+<label class="relative flex cursor-pointer rounded-lg border border-line bg-surface p-4 shadow-soft hover:bg-surface-container-low transition-colors">
+<input class="peer sr-only" name="role" type="radio" value="distribuidor"/>
+<div class="flex flex-col items-center justify-center gap-2 w-full peer-checked:text-primary">
+<span class="material-symbols-outlined peer-checked:text-primary text-secondary" style="font-variation-settings: 'FILL' 1;">inventory_2</span>
+<span class="font-label-md text-label-md peer-checked:text-primary text-on-surface">Distribuidor</span>
+</div>
+<span class="absolute inset-0 rounded-lg border-2 border-transparent peer-checked:border-primary pointer-events-none"></span>
+</label>
+</div>
+</div>
+<!-- Email -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="email">Correo electrónico</label>
+<input class="w-full bg-surface border border-line rounded-lg px-4 py-2 text-on-surface font-body-md text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-on-surface-variant transition-colors" id="email" name="email" placeholder="ejemplo@correo.com" required="" type="email"/>
+</div>
+<!-- Password -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="password">Contraseña</label>
+<input class="w-full bg-surface border border-line rounded-lg px-4 py-2 text-on-surface font-body-md text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-on-surface-variant transition-colors" id="password" minlength="8" name="password" placeholder="Mínimo 8 caracteres" required="" type="password"/>
+</div>
+<!-- GDPR Checkbox -->
+<div class="flex items-start gap-3 mt-2">
+<div class="flex items-center h-5">
+<input class="w-4 h-4 rounded border-line text-primary focus:ring-primary bg-surface" id="gdpr" name="gdpr" required="" type="checkbox"/>
+</div>
+<label class="font-body-sm text-body-sm text-secondary" for="gdpr">
+                            He leído y acepto la <a class="text-primary hover:underline font-medium" href="#">Política de Privacidad</a> y los <a class="text-primary hover:underline font-medium" href="#">Términos de Servicio</a>.
+                        </label>
+</div>
+<!-- Submit Button -->
+<button class="w-full bg-primary text-on-primary font-label-md text-label-md py-3 rounded-xl hover:bg-primary-container transition-colors shadow-soft mt-4" type="submit">
+                        Registrarse
+                    </button>
+<div class="text-center mt-2">
+<p class="font-body-sm text-body-sm text-secondary">¿Ya tienes cuenta? <a class="text-primary font-medium hover:underline" href="#">Inicia sesión</a></p>
+</div>
+</form>
+</div>
+</div>
+</main>
+</body></html>

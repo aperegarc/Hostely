@@ -1,0 +1,31 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  mail:
+    host: localhost
+    port: 1025
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+
+app:
+  jwt:
+    secret: test-jwt-secret-that-is-long-enough-for-hmac-sha-256-keys
+    expiration-ms: 3600000
+  credits:
+    unlock-cost: 1
+  ads:
+    credit-cost: 10
+    duration-days: 7
+  security:
+    rate-limit-enabled: false
+    allow-insecure-defaults: true
+    open-api-enabled: false
+  cors:
+    allowed-origins: http://localhost:5173
+  mail:
+    from: Hostely <noreply@hostely.local>

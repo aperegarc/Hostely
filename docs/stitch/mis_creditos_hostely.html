@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Panel de Créditos - Distribuidor</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config -->
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary-fixed": "#1e1b17",
+                      "ok-text": "#166534",
+                      "surface-container-lowest": "#ffffff",
+                      "surface-container": "#f4ece8",
+                      "danger-bg": "#fef2f2",
+                      "tertiary-container": "#724b4e",
+                      "tertiary": "#583437",
+                      "on-background": "#1e1b19",
+                      "on-primary-fixed-variant": "#304d3c",
+                      "on-tertiary-fixed": "#301316",
+                      "on-primary-container": "#b2d3bc",
+                      "inverse-surface": "#33302d",
+                      "on-secondary-fixed-variant": "#4a4641",
+                      "primary-fixed-dim": "#aeceb8",
+                      "danger-text": "#b91c1c",
+                      "on-error-container": "#93000a",
+                      "inverse-primary": "#aeceb8",
+                      "on-error": "#ffffff",
+                      "tertiary-fixed": "#ffdadb",
+                      "surface-container-highest": "#e9e1dd",
+                      "wait-bg": "#fff7ed",
+                      "error": "#ba1a1a",
+                      "outline": "#727973",
+                      "error-container": "#ffdad6",
+                      "primary": "#284434",
+                      "surface": "#fffdf8",
+                      "secondary-fixed": "#e8e1db",
+                      "surface-container-high": "#eee7e3",
+                      "surface-tint": "#486552",
+                      "surface-variant": "#e9e1dd",
+                      "on-tertiary-container": "#f2bec1",
+                      "ok-bg": "#ecfdf3",
+                      "primary-container": "#3f5c4a",
+                      "on-secondary": "#ffffff",
+                      "surface-container-low": "#faf2ee",
+                      "on-primary-fixed": "#032012",
+                      "inverse-on-surface": "#f7efeb",
+                      "on-tertiary-fixed-variant": "#623d40",
+                      "secondary-fixed-dim": "#ccc5bf",
+                      "secondary-container": "#e5ded8",
+                      "surface-dim": "#e0d8d5",
+                      "on-tertiary": "#ffffff",
+                      "line": "#e7e0d4",
+                      "on-primary": "#ffffff",
+                      "tertiary-fixed-dim": "#edbabd",
+                      "secondary": "#625e59",
+                      "bg": "#f3eee4",
+                      "surface-bright": "#fff8f5",
+                      "outline-variant": "#c2c8c1",
+                      "on-surface": "#1e1b19",
+                      "background": "#fff8f5",
+                      "on-surface-variant": "#424843",
+                      "wait-text": "#9a3412",
+                      "on-secondary-container": "#66625d",
+                      "primary-fixed": "#c9ead3"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "container-max": "1152px",
+                      "gutter": "1rem",
+                      "form-max": "768px",
+                      "margin-mobile": "1.25rem",
+                      "margin-desktop": "2rem",
+                      "map-max": "1280px"
+              },
+              "fontFamily": {
+                      "headline-sm": ["\"Source Serif 4\""],
+                      "body-lg": ["Inter"],
+                      "headline-lg": ["\"Source Serif 4\""],
+                      "headline-lg-mobile": ["\"Source Serif 4\""],
+                      "label-sm": ["Inter"],
+                      "body-sm": ["Inter"],
+                      "label-md": ["Inter"],
+                      "headline-md": ["\"Source Serif 4\""],
+                      "body-md": ["Inter"]
+              },
+              "fontSize": {
+                      "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                      "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                      "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                      "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+                      "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                      "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                      "label-md": ["14px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                      "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                      "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        /* Subtle custom shadow for editorial depth */
+        .editorial-shadow {
+            box-shadow: 0 1px 2px rgb(28 25 23 / 6%);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar (Shared Component) -->
+<nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 bg-surface dark:bg-inverse-surface border-b border-line dark:border-outline-variant shadow-sm">
+<div class="font-headline-md text-headline-md font-bold text-primary dark:text-inverse-primary">
+            Hostely
+        </div>
+<!-- Desktop Nav -->
+<div class="hidden md:flex gap-8 items-center h-full">
+<a class="text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-surface-container transition-colors h-full flex items-center font-label-md text-label-md" href="#">Hostelero</a>
+<a class="text-primary dark:text-inverse-primary font-bold border-b-2 border-primary dark:border-inverse-primary pb-1 h-full flex items-center font-label-md text-label-md" href="#">Distribuidor</a>
+<a class="text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-surface-container transition-colors h-full flex items-center font-label-md text-label-md" href="#">Admin</a>
+</div>
+<!-- Trailing Icons -->
+<div class="flex gap-4 items-center">
+<button class="text-primary dark:text-inverse-primary hover:bg-surface-container dark:hover:bg-surface-container-highest transition-colors p-2 rounded-full opacity-80 hover:opacity-100 flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-primary dark:text-inverse-primary hover:bg-surface-container dark:hover:bg-surface-container-highest transition-colors p-2 rounded-full opacity-80 hover:opacity-100 flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+</button>
+<button class="text-primary dark:text-inverse-primary hover:bg-surface-container dark:hover:bg-surface-container-highest transition-colors p-2 rounded-full opacity-80 hover:opacity-100 flex items-center justify-center hidden md:flex">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+</button>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-24 pb-32 md:pb-24 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-gutter">
+<!-- Page Header -->
+<header class="md:col-span-12 mb-4">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface">Panel de Créditos</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2 max-w-2xl">Gestiona tu saldo de créditos para establecer conexiones con nuevos hosteleros en la red.</p>
+</header>
+<!-- Left Column: Balance & Ledger -->
+<div class="md:col-span-8 flex flex-col gap-8">
+<!-- Balance Card -->
+<section class="bg-surface border border-line rounded-xl p-8 editorial-shadow relative overflow-hidden">
+<!-- Decorative background subtle pattern -->
+<div class="absolute -right-12 -top-12 opacity-5 pointer-events-none">
+<span class="material-symbols-outlined text-[200px]" style="font-variation-settings: 'FILL' 1;">monetization_on</span>
+</div>
+<h2 class="font-label-md text-label-md text-secondary tracking-widest uppercase mb-4 relative z-10">Saldo Actual</h2>
+<div class="flex items-baseline gap-2 relative z-10">
+<span class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary text-5xl md:text-6xl">450</span>
+<span class="font-body-lg text-body-lg text-on-surface-variant">créditos</span>
+</div>
+<div class="mt-6 flex gap-3 relative z-10">
+<button class="bg-primary text-on-primary font-label-md text-label-md px-6 py-3 rounded-lg hover:bg-primary-container transition-colors shadow-sm">
+                        Solicitar más
+                    </button>
+</div>
+</section>
+<!-- Ledger Table -->
+<section class="bg-surface border border-line rounded-xl overflow-hidden editorial-shadow flex flex-col">
+<div class="p-6 border-b border-line bg-surface-bright flex justify-between items-center">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Movimientos (Ledger)</h3>
+<button class="text-primary hover:bg-surface-container p-2 rounded-full transition-colors">
+<span class="material-symbols-outlined">filter_list</span>
+</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-line bg-surface-container-lowest">
+<th class="font-label-md text-label-md text-secondary py-4 px-6 font-medium">Fecha</th>
+<th class="font-label-md text-label-md text-secondary py-4 px-6 font-medium">Concepto</th>
+<th class="font-label-md text-label-md text-secondary py-4 px-6 font-medium text-right">Créditos</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-line">
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="font-body-sm text-body-sm text-on-surface-variant py-4 px-6 whitespace-nowrap">12 Oct 2023</td>
+<td class="py-4 px-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-ok-text text-[18px]">arrow_downward</span>
+<span class="font-body-md text-body-md text-on-surface">Pack Growth Otorgado</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant block mt-1">Asignación por Admin</span>
+</td>
+<td class="font-label-md text-label-md text-ok-text py-4 px-6 text-right whitespace-nowrap">+250</td>
+</tr>
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="font-body-sm text-body-sm text-on-surface-variant py-4 px-6 whitespace-nowrap">10 Oct 2023</td>
+<td class="py-4 px-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-danger-text text-[18px]">arrow_upward</span>
+<span class="font-body-md text-body-md text-on-surface">Conexión Aceptada</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant block mt-1">Cafetería Plaza (ID: #492)</span>
+</td>
+<td class="font-label-md text-label-md text-danger-text py-4 px-6 text-right whitespace-nowrap">-15</td>
+</tr>
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="font-body-sm text-body-sm text-on-surface-variant py-4 px-6 whitespace-nowrap">08 Oct 2023</td>
+<td class="py-4 px-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-ok-text text-[18px]">replay</span>
+<span class="font-body-md text-body-md text-on-surface">Devolución</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant block mt-1">Conexión rechazada o expirada</span>
+</td>
+<td class="font-label-md text-label-md text-ok-text py-4 px-6 text-right whitespace-nowrap">+15</td>
+</tr>
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="font-body-sm text-body-sm text-on-surface-variant py-4 px-6 whitespace-nowrap">01 Oct 2023</td>
+<td class="py-4 px-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-ok-text text-[18px]">arrow_downward</span>
+<span class="font-body-md text-body-md text-on-surface">Pack Starter Otorgado</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant block mt-1">Bono inicial de bienvenida</span>
+</td>
+<td class="font-label-md text-label-md text-ok-text py-4 px-6 text-right whitespace-nowrap">+200</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 border-t border-line bg-surface-bright flex justify-center">
+<button class="font-label-md text-label-md text-primary hover:text-primary-container transition-colors">Ver historial completo</button>
+</div>
+</section>
+</div>
+<!-- Right Column: Packs Showcase -->
+<aside class="md:col-span-4 flex flex-col gap-6">
+<div class="bg-surface-container-low border border-line rounded-xl p-6 editorial-shadow relative">
+<div class="flex items-start justify-between mb-6">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Vitrina de Packs</h3>
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">inventory_2</span>
+</div>
+<div class="flex flex-col gap-4">
+<!-- Starter Pack -->
+<div class="bg-surface border border-line rounded-lg p-4 shadow-sm hover:border-primary-fixed-dim transition-colors cursor-default">
+<div class="flex justify-between items-center mb-2">
+<span class="font-label-md text-label-md text-on-surface font-bold">Starter</span>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-2 py-1 rounded-full">Básico</span>
+</div>
+<div class="font-headline-md text-headline-md text-primary mb-1">100 <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">créditos</span></div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Ideal para comenzar a explorar conexiones en tu zona local.</p>
+</div>
+<!-- Growth Pack -->
+<div class="bg-surface border-2 border-primary-fixed-dim rounded-lg p-4 shadow-sm relative overflow-hidden">
+<div class="absolute top-0 right-0 bg-primary-fixed-dim text-on-primary-fixed font-label-sm text-label-sm px-3 py-1 rounded-bl-lg">Popular</div>
+<div class="flex justify-between items-center mb-2 mt-1">
+<span class="font-label-md text-label-md text-on-surface font-bold">Growth</span>
+</div>
+<div class="font-headline-md text-headline-md text-primary mb-1">250 <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">créditos</span></div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Expande tu alcance territorial con un volumen sólido.</p>
+</div>
+<!-- Business Pack -->
+<div class="bg-surface border border-line rounded-lg p-4 shadow-sm hover:border-primary-fixed-dim transition-colors cursor-default">
+<div class="flex justify-between items-center mb-2">
+<span class="font-label-md text-label-md text-on-surface font-bold">Business</span>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-2 py-1 rounded-full">Pro</span>
+</div>
+<div class="font-headline-md text-headline-md text-primary mb-1">500 <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">créditos</span></div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Para operaciones a gran escala y captación masiva.</p>
+</div>
+</div>
+<!-- Admin Note -->
+<div class="mt-6 flex items-start gap-3 bg-surface-bright p-4 rounded-lg border border-line">
+<span class="material-symbols-outlined text-secondary text-[20px] mt-0.5">info</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+<strong>Nota importante:</strong> Los packs de créditos son otorgados exclusivamente por un Administrador de la plataforma según los acuerdos comerciales vigentes.
+                    </p>
+</div>
+</div>
+</aside>
+</main>
+<!-- BottomNavBar (Shared Component - Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-surface dark:bg-inverse-surface py-2 pb-safe px-4 border-t border-line dark:border-outline-variant shadow-lg rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed-dim active:bg-surface-container-low dark:active:bg-surface-container-highest p-2 rounded-lg transition-transform duration-200 active:scale-110" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="home">home</span>
+<span class="font-label-sm text-label-sm">Inicio</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed-dim active:bg-surface-container-low dark:active:bg-surface-container-highest p-2 rounded-lg transition-transform duration-200 active:scale-110" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="list_alt">list_alt</span>
+<span class="font-label-sm text-label-sm">Necesidades</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed-dim active:bg-surface-container-low dark:active:bg-surface-container-highest p-2 rounded-lg transition-transform duration-200 active:scale-110" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="local_shipping">local_shipping</span>
+<span class="font-label-sm text-label-sm">Proveedores</span>
+</a>
+<!-- Active Tab: Negocio (where Credits would logically live) -->
+<a class="flex flex-col items-center justify-center text-primary dark:text-inverse-primary font-bold active:bg-surface-container-low dark:active:bg-surface-container-highest p-2 rounded-lg transition-transform duration-200 active:scale-110 relative" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="storefront" style="font-variation-settings: 'FILL' 1;">storefront</span>
+<span class="font-label-sm text-label-sm">Negocio</span>
+<!-- Indicator dot for active state if needed, though color/bold handles it -->
+</a>
+</nav>
+</body></html>

@@ -16,9 +16,12 @@ import com.platform.leads.dto.DistributorPublicResponse;
 import com.platform.leads.dto.HostelryMatchResponse;
 import com.platform.leads.dto.MailDeliveryResponse;
 import com.platform.leads.dto.PublicOpportunityResponse;
+import com.platform.matching.DealOutcome;
 import com.platform.matching.Match;
 import com.platform.matching.MatchRepository;
 import com.platform.matching.MatchStatus;
+import com.platform.needs.NeedStatus;
+import com.platform.notify.MarketplaceMailService;
 import com.platform.ratings.RatingService;
 import com.platform.ratings.RatingSubjectType;
 import com.platform.ratings.dto.RatingSummaryResponse;
@@ -28,6 +31,7 @@ import com.platform.reports.dto.OpportunityReportView;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,6 +40,9 @@ import java.util.stream.Collectors;
 
 @Service
 public class OpportunityService {
+
+    private static final Set<MatchStatus> CONNECTED_STATUSES =
+            Set.of(MatchStatus.INTERESTED, MatchStatus.UNLOCKED, MatchStatus.CONTACTED);
 
     private final MatchRepository matchRepository;
     private final InterestRepository interestRepository;
@@ -49,6 +56,7 @@ public class OpportunityService {
     private final RatingService ratingService;
     private final HostelryReportRepository reportRepository;
     private final AppProperties appProperties;
+    private final MarketplaceMailService marketplaceMailService;
 
     public OpportunityService(
             MatchRepository matchRepository,
@@ -62,7 +70,8 @@ public class OpportunityService {
             IntroductionMailService introductionMailService,
             RatingService ratingService,
             HostelryReportRepository reportRepository,
-            AppProperties appProperties
+            AppProperties appProperties,
+            MarketplaceMailService marketplaceMailService
     ) {
         this.matchRepository = matchRepository;
         this.interestRepository = interestRepository;
@@ -76,6 +85,7 @@ public class OpportunityService {
         this.ratingService = ratingService;
         this.reportRepository = reportRepository;
         this.appProperties = appProperties;
+        this.marketplaceMailService = marketplaceMailService;
     }
 
     @Transactional(readOnly = true)
@@ -108,6 +118,9 @@ public class OpportunityService {
         if (!match.hasActiveNeed() || match.getStatus() == MatchStatus.CLOSED) {
             throw DomainException.badRequest("This match is not active");
         }
+        if (match.getStatus() == MatchStatus.OPEN) {
+            requireConnectionSlot(hostelry, userId);
+        }
         if (interestRepository.findByMatch(match).isEmpty()) {
             Interest interest = new Interest();
             interest.setMatch(match);
@@ -119,7 +132,9 @@ public class OpportunityService {
         if (match.getStatus() == MatchStatus.OPEN) {
             match.setStatus(MatchStatus.INTERESTED);
         }
-        return toHostelryMatch(match, userId);
+        Match persisted = matchRepository.save(match);
+        marketplaceMailService.notifyDistributorOfInterest(persisted);
+        return toHostelryMatch(persisted, userId);
     }
 
     @Transactional(readOnly = true)
@@ -180,6 +195,26 @@ public class OpportunityService {
     }
 
     @Transactional
+    public PublicOpportunityResponse recordOutcome(UUID userId, UUID matchId, DealOutcome outcome) {
+        Match match = requireDistributorMatch(userId, matchId);
+        if (!isAccepted(match)) {
+            throw DomainException.badRequest("Only accepted connections have an outcome");
+        }
+        if (match.getOutcome() != outcome) {
+            match.recordOutcome(outcome);
+            matchRepository.save(match);
+            if (outcome != null) {
+                analyticsService.record(
+                        outcome == DealOutcome.WON ? AnalyticsEventType.DEAL_WON : AnalyticsEventType.DEAL_LOST,
+                        userId,
+                        match.getId()
+                );
+            }
+        }
+        return toOpportunity(match, userId);
+    }
+
+    @Transactional
     public PublicOpportunityResponse rateAsDistributor(UUID userId, UUID matchId, int score) {
         Match match = requireDistributorMatch(userId, matchId);
         if (!visibleToDistributor(match)) {
@@ -198,6 +233,34 @@ public class OpportunityService {
         return toHostelryMatch(match, userId);
     }
 
+    /**
+     * A hostelero can only be connected with a few distributors at once, so a paid lead never
+     * becomes a mass auction. Accepted connections on closed needs free their slot.
+     */
+    private void requireConnectionSlot(Hostelry hostelry, UUID userId) {
+        int max = appProperties.getLeads().getMaxConnectionsPerHostelry();
+        if (max <= 0) {
+            return;
+        }
+        long used = connectionCounts(List.of(hostelry.getId())).getOrDefault(hostelry.getId(), 0L);
+        if (used >= max) {
+            analyticsService.record(AnalyticsEventType.INTEREST_LIMIT_REACHED, userId, hostelry.getId());
+            throw DomainException.unprocessable(
+                    "INTEREST_LIMIT_REACHED",
+                    "You are already talking to " + max + " distributors. Close a need to request more."
+            );
+        }
+    }
+
+    private Map<UUID, Long> connectionCounts(Collection<UUID> hostelryIds) {
+        if (hostelryIds.isEmpty()) {
+            return Map.of();
+        }
+        return matchRepository.countConnectionsByHostelry(hostelryIds, CONNECTED_STATUSES, NeedStatus.ACTIVE)
+                .stream()
+                .collect(Collectors.toMap(row -> (UUID) row[0], row -> (Long) row[1]));
+    }
+
     private boolean isAccepted(Match match) {
         return match.getStatus() == MatchStatus.UNLOCKED || match.getStatus() == MatchStatus.CONTACTED;
     }
@@ -213,15 +276,19 @@ public class OpportunityService {
         if (distributor.getUser().getId().equals(userId)) {
             return true;
         }
-        if (distributor.isCatalogPdfPublic() && distributor.hasCatalogPdf()) {
-            return true;
-        }
         return hostelryRepository.findByUserId(userId)
-                .map(hostelry -> matchRepository.existsByDistributorIdAndHostelryIdAndStatusIn(
-                        distributor.getId(),
-                        hostelry.getId(),
-                        Set.of(MatchStatus.UNLOCKED, MatchStatus.CONTACTED)
-                ))
+                .map(hostelry -> {
+                    if (matchRepository.existsByDistributorIdAndHostelryIdAndStatusIn(
+                            distributor.getId(),
+                            hostelry.getId(),
+                            Set.of(MatchStatus.UNLOCKED, MatchStatus.CONTACTED)
+                    )) {
+                        return true;
+                    }
+                    return distributor.isCatalogPdfPublic()
+                            && distributor.hasCatalogPdf()
+                            && matchRepository.existsByDistributorIdAndHostelryId(distributor.getId(), hostelry.getId());
+                })
                 .orElse(false);
     }
 
@@ -236,6 +303,9 @@ public class OpportunityService {
                 ? Map.of()
                 : reportRepository.findByMatchIdIn(matchIds).stream()
                         .collect(Collectors.toMap(report -> report.getMatch().getId(), report -> report));
+        Map<UUID, Long> connections = connectionCounts(
+                matches.stream().map(match -> match.getHostelry().getId()).collect(Collectors.toSet())
+        );
         return matches.stream()
                 .map(match -> PublicOpportunityResponse.from(
                         match,
@@ -246,9 +316,16 @@ public class OpportunityService {
                         reports.containsKey(match.getId())
                                 ? OpportunityReportView.from(reports.get(match.getId()))
                                 : null,
-                        hostelryService.showcase(match.getHostelry())
+                        hostelryService.showcase(match.getHostelry()),
+                        otherProviders(match, connections)
                 ))
                 .toList();
+    }
+
+    private static int otherProviders(Match match, Map<UUID, Long> connections) {
+        long total = connections.getOrDefault(match.getHostelry().getId(), 0L);
+        boolean self = CONNECTED_STATUSES.contains(match.getStatus()) && match.hasActiveNeed();
+        return (int) Math.max(0, self ? total - 1 : total);
     }
 
     private PublicOpportunityResponse toOpportunity(Match match, UUID userId) {

@@ -120,11 +120,10 @@ a {
   scroll-behavior: smooth;
 }
 
-@keyframes demo-ring {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(40 68 52 / 0.45); }
-  70% { box-shadow: 0 0 0 12px rgb(40 68 52 / 0); }
+.demo-film {
+  isolation: isolate;
 }
 
-.demo-hotspot {
-  animation: demo-ring 1.7s ease-out infinite;
+.demo-layer {
+  backface-visibility: hidden;
 }

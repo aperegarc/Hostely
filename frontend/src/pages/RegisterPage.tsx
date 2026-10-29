@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ApiError } from "../api/client";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { errorMessage } from "../api/client";
 import type { Role } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { AuthLayout } from "../components/AuthLayout";
@@ -10,9 +10,11 @@ import { ErrorBanner, Field, Form, PrimaryButton, inputClass } from "../componen
 export function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const invitedRole = params.get("role") === "DISTRIBUTOR" ? "DISTRIBUTOR" : "HOSTELER";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<Role>("HOSTELER");
+  const [role, setRole] = useState<Role>(invitedRole);
   const [gdpr, setGdpr] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -20,10 +22,14 @@ export function RegisterPage() {
     event.preventDefault();
     setError(null);
     try {
-      await register(email, password, role, gdpr);
+      const response = await register(email, password, role, gdpr);
+      if (response.verificationRequired) {
+        navigate(`/verify?email=${encodeURIComponent(email)}`);
+        return;
+      }
       navigate("/app/profile");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "No se pudo registrar");
+      setError(errorMessage(err, "No se pudo registrar"));
     }
   }
 

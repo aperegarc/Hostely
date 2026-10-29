@@ -5,6 +5,7 @@ import com.platform.catalog.dto.CatalogItemResponse;
 import com.platform.hostelries.Hostelry;
 import com.platform.hostelries.dto.HostelryShowcaseResponse;
 import com.platform.leads.LeadUnlock;
+import com.platform.matching.DealOutcome;
 import com.platform.matching.Match;
 import com.platform.matching.MatchStatus;
 import com.platform.needs.dto.NeedResponse;
@@ -35,7 +36,9 @@ public record PublicOpportunityResponse(
         HostelryContactResponse contact,
         MailDeliveryResponse mail,
         OpportunityReportView report,
-        HostelryShowcaseResponse showcase
+        HostelryShowcaseResponse showcase,
+        Integer otherProviders,
+        DealOutcome outcome
 ) {
     public static PublicOpportunityResponse publicView(Match match) {
         return from(match, false);
@@ -71,6 +74,22 @@ public record PublicOpportunityResponse(
             OpportunityReportView report,
             HostelryShowcaseResponse showcase
     ) {
+        return from(match, includeContact, rating, myScore, mail, report, showcase, null);
+    }
+
+    /**
+     * @param otherProviders distributors other than this one the hostelero is connected with right now
+     */
+    public static PublicOpportunityResponse from(
+            Match match,
+            boolean includeContact,
+            RatingSummaryResponse rating,
+            Integer myScore,
+            MailDeliveryResponse mail,
+            OpportunityReportView report,
+            HostelryShowcaseResponse showcase,
+            Integer otherProviders
+    ) {
         Hostelry hostelry = match.getHostelry();
         boolean unlocked = match.getStatus() == MatchStatus.UNLOCKED
                 || match.getStatus() == MatchStatus.CONTACTED;
@@ -96,7 +115,9 @@ public record PublicOpportunityResponse(
                 includeContact && unlocked ? HostelryContactResponse.from(hostelry) : null,
                 includeContact && match.getStatus() == MatchStatus.CONTACTED ? mail : null,
                 report,
-                showcase
+                showcase,
+                otherProviders,
+                unlocked ? match.getOutcome() : null
         );
     }
 

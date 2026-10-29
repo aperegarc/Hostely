@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ApiError } from "../api/client";
+import { ApiError, errorMessage } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { AuthLayout } from "../components/AuthLayout";
 import { Icon } from "../components/Icon";
@@ -20,7 +20,11 @@ export function LoginPage() {
       const user = await login(email, password);
       navigate(user.role === "ADMIN" ? "/app/admin/users" : "/app/dashboard");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "No se pudo iniciar sesión");
+      if (err instanceof ApiError && err.status === 403) {
+        setError("Esta cuenta está suspendida.");
+      } else {
+        setError(errorMessage(err, "No se pudo iniciar sesión"));
+      }
     }
   }
 
@@ -61,7 +65,12 @@ export function LoginPage() {
           </Field>
           <PrimaryButton type="submit" className="mt-2 w-full py-3">Iniciar sesión</PrimaryButton>
         </Form>
-        <div className="mt-8 border-t border-line pt-6 text-center">
+        <div className="mt-4 text-center">
+          <Link className="text-sm font-semibold text-primary hover:underline" to="/forgot">
+            ¿Has olvidado la contraseña?
+          </Link>
+        </div>
+        <div className="mt-6 border-t border-line pt-6 text-center">
           <p className="text-sm text-muted">
             ¿Aún no formas parte de la red?{" "}
             <Link className="font-semibold text-primary hover:underline" to="/register">

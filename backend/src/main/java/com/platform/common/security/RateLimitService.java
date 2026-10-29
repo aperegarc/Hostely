@@ -19,7 +19,12 @@ public class RateLimitService {
 
     public boolean tryAcquire(String key, int maxHits, long windowMs) {
         if (windows.size() > MAX_KEYS) {
-            windows.clear();
+            int evicted = 0;
+            for (var iterator = windows.keySet().iterator(); iterator.hasNext() && evicted < 2_000; ) {
+                iterator.next();
+                iterator.remove();
+                evicted++;
+            }
         }
         Window window = windows.computeIfAbsent(key, ignored -> new Window());
         return window.tryAcquire(maxHits, windowMs);

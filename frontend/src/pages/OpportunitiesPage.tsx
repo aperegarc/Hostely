@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api, errorMessage } from "../api/client";
 import type { PublicOpportunity, WalletResponse } from "../api/types";
 import { Icon } from "../components/Icon";
+import { NeedQualifiers } from "../components/NeedQualifiers";
 import { MailDeliveryNote } from "../components/MailDeliveryNote";
 import { RatingView } from "../components/RatingStars";
 import {
@@ -134,6 +135,14 @@ export function OpportunitiesPage() {
                       {" · "}
                       {item.city}
                     </p>
+                    {item.needs.map((need) => <NeedQualifiers key={need.id} need={need} />)}
+                    {item.otherProviders != null && (
+                      <p className="mt-1 text-xs text-muted">
+                        {item.otherProviders === 0
+                          ? "Solo te lo ha pedido a ti"
+                          : `${item.otherProviders} proveedor${item.otherProviders === 1 ? "" : "es"} más en contacto`}
+                      </p>
+                    )}
                     <div className="mt-1">
                       <RatingView rating={item.rating} />
                     </div>
@@ -170,7 +179,13 @@ export function OpportunitiesPage() {
                   </div>
                   <Badge tone="ok">
                     <Icon name="check_circle" className="mr-1 text-sm" />
-                    {item.introductionSent ? "Ficha enviada" : "Conectado"}
+                    {item.outcome === "WON"
+                      ? "Cliente ganado"
+                      : item.outcome === "LOST"
+                        ? "No salió"
+                        : item.introductionSent
+                          ? "Ficha enviada"
+                          : "Conectado"}
                   </Badge>
                 </div>
                 <h3 className="text-sm font-semibold text-ink">

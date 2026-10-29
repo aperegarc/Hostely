@@ -27,6 +27,7 @@ const adminLinks = [
   { to: "/app/admin/needs", label: "Necesidades", icon: "list_alt" },
   { to: "/app/admin/matches", label: "Conexiones", icon: "hub" },
   { to: "/app/admin/credits", label: "Créditos", icon: "toll" },
+  { to: "/app/admin/funnel", label: "Embudo", icon: "monitoring" },
 ] as const;
 
 export function AppShell() {
@@ -78,8 +79,7 @@ export function AppShell() {
             className="rounded-full p-2 text-muted hover:bg-surface-container"
             aria-label="Salir"
             onClick={() => {
-              logout();
-              navigate("/login");
+              void logout().then(() => navigate("/login"));
             }}
           >
             <Icon name="logout" />

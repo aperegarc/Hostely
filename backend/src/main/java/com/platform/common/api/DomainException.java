@@ -42,4 +42,8 @@ public class DomainException extends RuntimeException {
     public static DomainException unprocessable(String code, String message) {
         return new DomainException(code, message, 422);
     }
+
+    public static DomainException serviceUnavailable(String code, String message) {
+        return new DomainException(code, message, 503);
+    }
 }

@@ -22,6 +22,9 @@ public class CreditPackage {
     @Column(nullable = false)
     private int credits;
 
+    @Column(name = "price_cents", nullable = false)
+    private int priceCents;
+
     @Column(nullable = false)
     private boolean active = true;
 
@@ -35,6 +38,10 @@ public class CreditPackage {
 
     public int getCredits() {
         return credits;
+    }
+
+    public int getPriceCents() {
+        return priceCents;
     }
 
     public boolean isActive() {

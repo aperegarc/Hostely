@@ -47,6 +47,18 @@ public class Need {
     @Column(name = "expires_at")
     private Instant expiresAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 32)
+    private NeedUrgency urgency;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "monthly_spend", length = 32)
+    private MonthlySpend monthlySpend;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "switch_reason", length = 32)
+    private SwitchReason switchReason;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -115,5 +127,36 @@ public class Need {
 
     public void setExpiresAt(Instant expiresAt) {
         this.expiresAt = expiresAt;
+    }
+
+    public NeedUrgency getUrgency() {
+        return urgency;
+    }
+
+    public void setUrgency(NeedUrgency urgency) {
+        this.urgency = urgency;
+    }
+
+    public MonthlySpend getMonthlySpend() {
+        return monthlySpend;
+    }
+
+    public void setMonthlySpend(MonthlySpend monthlySpend) {
+        this.monthlySpend = monthlySpend;
+    }
+
+    public SwitchReason getSwitchReason() {
+        return switchReason;
+    }
+
+    public void setSwitchReason(SwitchReason switchReason) {
+        this.switchReason = switchReason;
+    }
+
+    public boolean isEffectivelyActive() {
+        if (status != NeedStatus.ACTIVE) {
+            return false;
+        }
+        return expiresAt == null || expiresAt.isAfter(Instant.now());
     }
 }

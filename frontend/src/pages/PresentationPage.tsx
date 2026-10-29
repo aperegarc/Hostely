@@ -54,65 +54,132 @@ function Nav({ appTo, loggedIn }: { appTo: string; loggedIn: boolean }) {
 
 function Hero() {
   return (
-    <section className="relative mx-auto max-w-6xl px-5 pb-10 pt-16 md:px-8 md:pt-24">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">B2B Hostelería Galicia</p>
-      <h1 className="mt-6 max-w-4xl font-serif text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
-        El cliente,
-        <br />
-        cuando ya te pidió contacto.
-      </h1>
-      <p className="mt-6 max-w-xl text-lg leading-8 text-muted md:text-xl">
-        Desplaza para ver el recorrido: un ratón recorre las mismas pantallas. Hostelero gratis. Distribuidor paga un crédito solo si hay interés real.
-      </p>
-      <div className="mt-10 flex flex-wrap gap-3">
-        <a href="#como" className="rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-primary-container">
-          Ver cómo funciona
-        </a>
-        <Link to="/register" className="rounded-xl border border-line bg-surface px-6 py-3 text-sm font-semibold hover:bg-surface-container">
-          Crear cuenta real
-        </Link>
+    <section className="relative mx-auto max-w-6xl px-5 pb-16 pt-14 md:px-8 md:pb-20 md:pt-20">
+      <div className="grid items-center gap-12 lg:grid-cols-12">
+        <div className="lg:col-span-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Lanzamiento Vigo–Pontevedra</p>
+          <h1 className="mt-5 max-w-xl font-serif text-4xl font-bold leading-[1.08] tracking-tight md:text-6xl">
+            El proveedor paga
+            <br />
+            cuando el bar ya pidió que le llamen.
+          </h1>
+          <p className="mt-6 max-w-lg text-lg leading-8 text-muted">
+            Hostelero gratis. Distribuidor: 1 crédito = 1 cliente cualificado. No es un directorio: es el contacto, en el momento justo.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="#como" className="rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-primary-container">
+              Ver el recorrido
+            </a>
+            <Link to="/register" className="rounded-xl border border-line bg-surface px-6 py-3 text-sm font-semibold hover:bg-surface-container">
+              Crear cuenta
+            </Link>
+          </div>
+        </div>
+        <ol className="space-y-3 lg:col-span-6">
+          <HeroStep n="1" who="Hostelero" title="Publica una necesidad">
+            «Bebidas para terraza». Entra en el matching de su punto y categoría.
+          </HeroStep>
+          <HeroStep n="2" who="Hostelero" title="Marca interés">
+            Ve el escaparate. El teléfono de ambos sigue oculto.
+          </HeroStep>
+          <HeroStep n="3" who="Distribuidor" title="Acepta y aparecen los contactos">
+            Paga 1 crédito — o 0 si tiene vitrina. Entonces sí: móvil y email.
+          </HeroStep>
+        </ol>
       </div>
     </section>
+  );
+}
+
+function HeroStep({ n, who, title, children }: { n: string; who: string; title: string; children: string }) {
+  return (
+    <li className="flex gap-4 rounded-2xl border border-line bg-surface p-5 shadow-soft">
+      <span className="font-serif text-2xl font-semibold text-primary">{n}</span>
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted">{who}</p>
+        <p className="mt-0.5 font-serif text-xl font-semibold">{title}</p>
+        <p className="mt-1 text-sm leading-6 text-muted">{children}</p>
+      </div>
+    </li>
   );
 }
 
 function Demo() {
   const ref = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
+  const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => setReduced(motion.matches);
+    syncMotion();
+    motion.addEventListener("change", syncMotion);
+
+    const raw = { current: 0 };
+    const smooth = { current: 0 };
+    const scrolling = { current: true };
     let frame = 0;
-    const update = () => {
+    let settle = 0;
+
+    const read = () => {
       const el = ref.current;
-      if (!el) return;
+      if (!el) return 0;
       const pin = 64;
       const total = el.offsetHeight - window.innerHeight + pin;
       const passed = -el.getBoundingClientRect().top + pin;
-      const next = total > 0 ? Math.min(1, Math.max(0, passed / total)) : 0;
-      const rounded = Math.round(next * 1000) / 1000;
-      setProgress((prev) => (prev === rounded ? prev : rounded));
+      return total > 0 ? Math.min(1, Math.max(0, passed / total)) : 0;
     };
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
+
+    const tick = () => {
+      raw.current = read();
+      const ease = motion.matches ? 1 : 0.058;
+      smooth.current += (raw.current - smooth.current) * ease;
+      const delta = Math.abs(raw.current - smooth.current);
+      if (delta < 0.00008) smooth.current = raw.current;
+      setProgress(smooth.current);
+      if (delta > 0.00008 || scrolling.current) {
+        frame = requestAnimationFrame(tick);
+      } else {
+        frame = 0;
+      }
     };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+
+    const kick = () => {
+      scrolling.current = true;
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        scrolling.current = false;
+      }, 140);
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+
+    kick();
+    window.addEventListener("scroll", kick, { passive: true });
+    window.addEventListener("resize", kick);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.clearTimeout(settle);
+      window.removeEventListener("scroll", kick);
+      window.removeEventListener("resize", kick);
+      motion.removeEventListener("change", syncMotion);
     };
   }, []);
 
   return (
-    <section id="como" ref={ref} className="relative h-[1100vh] bg-surface-low">
+    <section id="como" ref={ref} className={`relative bg-surface-low ${reduced ? "h-[420vh]" : "h-[2100vh]"}`}>
       <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col overflow-hidden">
-        <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-5 py-3 md:px-8">
-          <p className="mb-3 shrink-0 text-sm text-muted">
-            Desplaza para reproducir. Sube para ir atrás.
-          </p>
+        <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-5 py-3 md:px-8 md:py-4">
+          <div className="mb-3 flex shrink-0 flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Cómo funciona · esto es un vídeo</p>
+              <h2 className="mt-1 font-serif text-2xl font-bold tracking-tight md:text-3xl">
+                El mismo flujo de la app.
+              </h2>
+            </div>
+            <p className="max-w-sm text-sm text-muted">
+              Desplaza para avanzar. Sube para rebobinar. Cada pantalla sube desde abajo.
+            </p>
+          </div>
           <div className="min-h-0 flex-1">
             <DemoApp progress={progress} />
           </div>
@@ -190,6 +257,7 @@ function Credits() {
       <div className="mt-12 overflow-hidden rounded-2xl border border-line bg-surface">
         <Row label="Conexión" value="1 crédito" note="Solo si el hostelero ya mostró interés." />
         <Row label="Vitrina destacada" value="10 créditos · 7 días" note="Oferta visible. Conexiones de esa semana a 0." />
+        <Row label="Packs" value="desde 29 €" note="Starter 10, Growth 50, Business 100. Pago con tarjeta (Stripe)." />
         <Row label="Hostelero" value="0 €" note="Genera la demanda. Nunca paga por usar Hostely." last />
       </div>
     </section>
@@ -224,6 +292,9 @@ function Faq() {
           <Item q="¿Hay chat?">
             No. Tras conectar, el contacto es teléfono, email o el correo de presentación con catálogo.
           </Item>
+          <Item q="¿En qué zona arranca Hostely?">
+            En Vigo–Pontevedra. El local y las zonas de reparto tienen que estar en Galicia; no cubrimos el resto de España en este lanzamiento.
+          </Item>
         </div>
       </div>
     </section>
@@ -251,7 +322,7 @@ function Close({ appTo, loggedIn }: { appTo: string; loggedIn: boolean }) {
       <h2 className="mt-8 font-serif text-4xl font-bold tracking-tight md:text-6xl">
         ¿Listo para conectar
         <br />
-        la hostelería gallega?
+        Vigo y Pontevedra?
       </h2>
       <p className="mx-auto mt-5 max-w-xl text-lg text-muted">1 crédito = 1 cliente que ya pidió contacto.</p>
       <Link

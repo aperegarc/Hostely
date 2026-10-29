@@ -1,4 +1,4 @@
-import type { MatchStatus, NeedStatus } from "../api/types";
+import type { MatchStatus, MonthlySpend, NeedStatus, NeedUrgency, SwitchReason } from "../api/types";
 
 export function needStatusLabel(status: NeedStatus | string): string {
   if (status === "ACTIVE") return "Activa";
@@ -35,3 +35,32 @@ export function todayLabel(): string {
     month: "long",
   });
 }
+
+export const URGENCY_OPTIONS: { value: NeedUrgency; label: string }[] = [
+  { value: "NOW", label: "Lo necesito ya" },
+  { value: "THIS_MONTH", label: "Este mes" },
+  { value: "EXPLORING", label: "Solo comparando" },
+];
+
+export const SPEND_OPTIONS: { value: MonthlySpend; label: string }[] = [
+  { value: "UNDER_300", label: "< 300 €/mes" },
+  { value: "FROM_300_TO_1000", label: "300–1.000 €/mes" },
+  { value: "FROM_1000_TO_3000", label: "1.000–3.000 €/mes" },
+  { value: "OVER_3000", label: "> 3.000 €/mes" },
+];
+
+export const SWITCH_REASON_OPTIONS: { value: SwitchReason; label: string }[] = [
+  { value: "NEW_OPENING", label: "Apertura nueva" },
+  { value: "PRICE", label: "Busco mejor precio" },
+  { value: "SERVICE", label: "Mal servicio actual" },
+  { value: "MORE_OPTIONS", label: "Quiero más opciones" },
+  { value: "OTHER", label: "Otro motivo" },
+];
+
+function optionLabel<T extends string>(options: { value: T; label: string }[], value?: T | null): string | null {
+  return options.find((option) => option.value === value)?.label ?? null;
+}
+
+export const urgencyLabel = (value?: NeedUrgency | null) => optionLabel(URGENCY_OPTIONS, value);
+export const spendLabel = (value?: MonthlySpend | null) => optionLabel(SPEND_OPTIONS, value);
+export const switchReasonLabel = (value?: SwitchReason | null) => optionLabel(SWITCH_REASON_OPTIONS, value);

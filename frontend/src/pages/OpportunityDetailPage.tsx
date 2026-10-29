@@ -4,6 +4,7 @@ import { api, errorMessage } from "../api/client";
 import type { CatalogSource, IntroductionTemplate, PublicOpportunity, WalletResponse } from "../api/types";
 import { Icon } from "../components/Icon";
 import { MailDeliveryNote } from "../components/MailDeliveryNote";
+import { NeedQualifiers } from "../components/NeedQualifiers";
 import { AuthImage } from "../components/AuthImage";
 import { RatingPicker, RatingView } from "../components/RatingStars";
 import {
@@ -17,6 +18,11 @@ import {
   inputClass,
 } from "../components/ui";
 import { establishmentIcon } from "../lib/labels";
+
+const OUTCOME_CHOICES = [
+  ["WON", "Sí, es cliente"],
+  ["LOST", "No ha salido"],
+] as const;
 
 export function OpportunityDetailPage() {
   const { id } = useParams();
@@ -65,6 +71,21 @@ export function OpportunityDetailPage() {
       setError(errorMessage(err, "No se pudo aceptar la conexión"));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function setOutcome(outcome: "WON" | "LOST" | null) {
+    if (!id) return;
+    setError(null);
+    try {
+      setItem(
+        await api<PublicOpportunity>(`/distributor/opportunities/${id}/outcome`, {
+          method: "POST",
+          body: JSON.stringify({ outcome }),
+        }),
+      );
+    } catch (err) {
+      setError(errorMessage(err, "No se pudo guardar el resultado"));
     }
   }
 
@@ -209,6 +230,7 @@ export function OpportunityDetailPage() {
                       <h4 className="text-sm font-semibold text-ink">{need.title || need.category.name}</h4>
                       <p className="mt-1 text-sm text-muted">{need.category.name}</p>
                       {need.description && <p className="mt-1 text-sm text-muted">{need.description}</p>}
+                      <NeedQualifiers need={need} />
                     </div>
                   </div>
                 ))}
@@ -244,6 +266,13 @@ export function OpportunityDetailPage() {
                 <Icon name="lock" className="text-3xl text-wait" />
               </div>
               <h3 className="mb-2 font-serif text-xl font-semibold text-ink">Contacto oculto</h3>
+              {item.otherProviders != null && (
+                <p className="mb-3 text-sm font-semibold text-ink">
+                  {item.otherProviders === 0
+                    ? "Solo te lo ha pedido a ti."
+                    : `Ha pedido contacto a ${item.otherProviders + 1} proveedores, tú incluido.`}
+                </p>
+              )}
               <p className="mb-6 text-sm text-muted">
                 El hostelero pidió contacto.{" "}
                 {cost === 0
@@ -266,6 +295,32 @@ export function OpportunityDetailPage() {
 
           {item.contact && (
             <>
+              <Card>
+                <h3 className="mb-1 font-serif text-xl font-semibold text-ink">¿Se ha hecho cliente?</h3>
+                <p className="mb-4 text-sm text-muted">
+                  Solo lo ves tú. Nos sirve para mandarte las solicitudes que mejor convierten.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {OUTCOME_CHOICES.map(([value, label]) => {
+                    const selected = item.outcome === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={selected}
+                        className={`rounded-full border px-4 py-2 text-sm font-semibold ${
+                          selected
+                            ? "border-primary bg-primary text-white"
+                            : "border-line bg-surface-container text-ink hover:bg-surface-low"
+                        }`}
+                        onClick={() => void setOutcome(selected ? null : value)}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </Card>
               <Card>
                 <div className="mb-6 flex items-center justify-between border-b border-line pb-4">
                   <h3 className="font-serif text-xl font-semibold text-ink">Contacto desbloqueado</h3>

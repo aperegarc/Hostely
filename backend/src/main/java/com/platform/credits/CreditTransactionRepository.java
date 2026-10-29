@@ -8,4 +8,6 @@ import java.util.UUID;
 public interface CreditTransactionRepository extends JpaRepository<CreditTransaction, UUID> {
 
     List<CreditTransaction> findByWalletIdOrderByCreatedAtDesc(UUID walletId);
+
+    boolean existsByWalletIdAndType(UUID walletId, CreditTransactionType type);
 }

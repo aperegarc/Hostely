@@ -14,7 +14,7 @@ const nav: { slug: LegalSlug; label: string }[] = [
   { slug: "cookies", label: "Política de cookies" },
 ];
 
-const UPDATED = "27 de agosto de 2026";
+const UPDATED = "28 de agosto de 2026";
 
 export function LegalPage() {
   const { slug } = useParams();
@@ -175,7 +175,7 @@ function PrivacidadDoc() {
             negocio fantasma.
           </span>,
           <span key="d">
-            <strong>Técnicos:</strong> token de sesión en tu navegador; en mapas, peticiones de teselas a OpenStreetMap.
+            <strong>Técnicos:</strong> cookie HttpOnly de sesión (<code>hostely_session</code>); en mapas, peticiones de teselas a OpenStreetMap.
             El servidor puede registrar IP y user-agent en logs de seguridad y rate limiting.
           </span>,
         ]}
@@ -294,16 +294,10 @@ function CookiesDoc() {
           </thead>
           <tbody className="divide-y divide-line">
             <CookieRow
-              name="token"
-              kind="localStorage · técnica"
-              purpose="JWT de sesión. Sin esto no puedes entrar a tu cuenta."
-              duration="Hasta que cierras sesión o lo borras"
-            />
-            <CookieRow
-              name="user"
-              kind="localStorage · técnica"
-              purpose="Caché del email y rol para pintar la interfaz sin pedirlos otra vez."
-              duration="Hasta que cierras sesión o lo borras"
+              name="hostely_session"
+              kind="cookie HttpOnly · técnica"
+              purpose="Sesión autenticada. El JavaScript de la página no puede leerla."
+              duration="2 horas, o al cerrar sesión"
             />
             <CookieRow
               name={COOKIE_NOTICE_KEY}

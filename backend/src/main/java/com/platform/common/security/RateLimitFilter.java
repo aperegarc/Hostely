@@ -41,7 +41,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             return true;
         }
         String path = request.getRequestURI();
-        return path.startsWith("/actuator/health");
+        return path.startsWith("/actuator/health") || path.equals("/api/v1/billing/webhook");
     }
 
     @Override
@@ -93,6 +93,35 @@ public class RateLimitFilter extends OncePerRequestFilter {
             return;
         }
 
+        if (is(method, path, "POST", "/api/v1/leads") && path.endsWith("/unlock")
+                && !rateLimitService.tryAcquire("unlock:" + userKey, 10, MINUTE)) {
+            reject(response);
+            return;
+        }
+        if (is(method, path, "POST", "/api/v1/admin/credits/grant")
+                && !rateLimitService.tryAcquire("grant:" + userKey, 20, HOUR)) {
+            reject(response);
+            return;
+        }
+        if ((is(method, path, "POST", "/api/v1/auth/forgot-password")
+                || is(method, path, "POST", "/api/v1/auth/resend-verification")
+                || is(method, path, "POST", "/api/v1/auth/verify-email")
+                || is(method, path, "POST", "/api/v1/auth/reset-password"))
+                && !rateLimitService.tryAcquire("auth-mail:" + ip, 8, HOUR)) {
+            reject(response);
+            return;
+        }
+        if (is(method, path, "POST", "/api/v1/hostelries/me/invites")
+                && !rateLimitService.tryAcquire("invite:" + userKey, 8, HOUR)) {
+            reject(response);
+            return;
+        }
+        if (is(method, path, "POST", "/api/v1/credits/checkout")
+                && !rateLimitService.tryAcquire("checkout:" + userKey, 10, HOUR)) {
+            reject(response);
+            return;
+        }
+
         filterChain.doFilter(request, response);
     }
 
@@ -123,7 +152,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (appProperties.getSecurity().isTrustForwardedFor()) {
             String forwarded = request.getHeader("X-Forwarded-For");
             if (forwarded != null && !forwarded.isBlank()) {
-                return forwarded.split(",")[0].trim();
+                String[] hops = forwarded.split(",");
+                return hops[hops.length - 1].trim();
             }
         }
         return request.getRemoteAddr() == null ? "unknown" : request.getRemoteAddr();

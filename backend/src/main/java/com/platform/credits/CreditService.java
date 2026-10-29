@@ -8,9 +8,12 @@ import com.platform.credits.dto.CreditPackageResponse;
 import com.platform.credits.dto.CreditTransactionResponse;
 import com.platform.credits.dto.WalletResponse;
 import com.platform.distributors.Distributor;
+import com.platform.distributors.DistributorCreatedEvent;
 import com.platform.distributors.DistributorRepository;
 import com.platform.distributors.DistributorService;
+import com.platform.distributors.DistributorStatus;
 import com.platform.hostelries.HostelryStatus;
+import com.platform.users.UserStatus;
 import com.platform.promotions.PromotionRepository;
 import com.platform.promotions.PromotionStatus;
 import com.platform.leads.LeadUnlock;
@@ -19,6 +22,9 @@ import com.platform.leads.OpportunityService;
 import com.platform.leads.dto.PublicOpportunityResponse;
 import com.platform.matching.Match;
 import com.platform.matching.MatchStatus;
+import com.platform.notify.MarketplaceMailService;
+import org.springframework.context.event.EventListener;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +46,8 @@ public class CreditService {
     private final AppProperties appProperties;
     private final AnalyticsService analyticsService;
     private final PromotionRepository promotionRepository;
+    private final MarketplaceMailService marketplaceMailService;
+    private final CreditPurchaseRepository purchaseRepository;
 
     public CreditService(
             CreditWalletRepository walletRepository,
@@ -51,7 +59,9 @@ public class CreditService {
             OpportunityService opportunityService,
             AppProperties appProperties,
             AnalyticsService analyticsService,
-            PromotionRepository promotionRepository
+            PromotionRepository promotionRepository,
+            MarketplaceMailService marketplaceMailService,
+            CreditPurchaseRepository purchaseRepository
     ) {
         this.walletRepository = walletRepository;
         this.transactionRepository = transactionRepository;
@@ -63,6 +73,8 @@ public class CreditService {
         this.appProperties = appProperties;
         this.analyticsService = analyticsService;
         this.promotionRepository = promotionRepository;
+        this.marketplaceMailService = marketplaceMailService;
+        this.purchaseRepository = purchaseRepository;
     }
 
     @Transactional
@@ -100,6 +112,12 @@ public class CreditService {
         if (match.getHostelry().getStatus() == HostelryStatus.SUSPENDED) {
             throw DomainException.unprocessable("HOSTELRY_SUSPENDED", "This business is no longer active");
         }
+        if (match.getDistributor().getStatus() != DistributorStatus.ACTIVE) {
+            throw DomainException.unprocessable("DISTRIBUTOR_SUSPENDED", "This distributor account is suspended");
+        }
+        if (match.getDistributor().getUser().getStatus() != UserStatus.ACTIVE) {
+            throw DomainException.unprocessable("DISTRIBUTOR_SUSPENDED", "This distributor account is suspended");
+        }
         if (!match.hasActiveNeed()) {
             throw DomainException.badRequest("Need is not active");
         }
@@ -112,6 +130,11 @@ public class CreditService {
         int cost = unlockCostFor(match.getDistributor());
         CreditWallet wallet = walletRepository.findByDistributorIdForUpdate(match.getDistributor().getId())
                 .orElseGet(() -> getOrCreate(match.getDistributor()));
+        if (leadUnlockRepository.existsByMatch(match)
+                || match.getStatus() == MatchStatus.UNLOCKED
+                || match.getStatus() == MatchStatus.CONTACTED) {
+            return opportunityService.viewDistributorOpportunity(match, userId);
+        }
         if (cost > 0 && wallet.getBalance() < cost) {
             throw DomainException.unprocessable("INSUFFICIENT_CREDITS", "Not enough credits to unlock this contact");
         }
@@ -133,15 +156,58 @@ public class CreditService {
         unlock.setMatch(match);
         unlock.setDistributor(match.getDistributor());
         unlock.setCreditsSpent(cost);
-        leadUnlockRepository.save(unlock);
+        try {
+            leadUnlockRepository.saveAndFlush(unlock);
+        } catch (DataIntegrityViolationException ignored) {
+            return opportunityService.viewDistributorOpportunity(match, userId);
+        }
 
         match.setStatus(MatchStatus.UNLOCKED);
         analyticsService.record(AnalyticsEventType.LEAD_UNLOCKED, userId, match.getId());
+        marketplaceMailService.notifyHosteleroOfUnlock(match);
         return opportunityService.viewDistributorOpportunity(match, userId);
     }
 
     @Transactional
-    public WalletResponse grant(UUID distributorId, int amount, String reason) {
+    public void fulfillStripePurchase(String stripeSessionId) {
+        CreditPurchase purchase = purchaseRepository.findByStripeSessionId(stripeSessionId)
+                .orElse(null);
+        if (purchase == null || purchase.getStatus() == CreditPurchaseStatus.PAID) {
+            return;
+        }
+        CreditWallet wallet = walletRepository.findByDistributorIdForUpdate(purchase.getDistributor().getId())
+                .orElseGet(() -> getOrCreate(purchase.getDistributor()));
+        if (purchase.getStatus() == CreditPurchaseStatus.PAID) {
+            return;
+        }
+        wallet.setBalance(wallet.getBalance() + purchase.getCredits());
+        walletRepository.save(wallet);
+
+        CreditTransaction tx = new CreditTransaction();
+        tx.setWallet(wallet);
+        tx.setType(CreditTransactionType.PURCHASE);
+        tx.setAmount(purchase.getCredits());
+        tx.setBalanceAfter(wallet.getBalance());
+        tx.setReference("Stripe " + purchase.getCreditPackage().getName());
+        transactionRepository.save(tx);
+
+        purchase.setStatus(CreditPurchaseStatus.PAID);
+        purchase.setPaidAt(Instant.now());
+        purchaseRepository.save(purchase);
+        analyticsService.record(
+                AnalyticsEventType.CREDITS_PURCHASED,
+                purchase.getDistributor().getUser().getId(),
+                purchase.getId(),
+                Map.of(
+                        "credits", purchase.getCredits(),
+                        "amountCents", purchase.getAmountCents(),
+                        "package", purchase.getCreditPackage().getName()
+                )
+        );
+    }
+
+    @Transactional
+    public WalletResponse grant(UUID adminUserId, UUID distributorId, int amount, String reason, String ip) {
         if (amount <= 0) {
             throw DomainException.badRequest("Grant amount must be positive");
         }
@@ -161,11 +227,46 @@ public class CreditService {
         transactionRepository.save(tx);
         analyticsService.record(
                 AnalyticsEventType.CREDITS_GRANTED,
-                distributor.getUser().getId(),
+                adminUserId,
                 distributor.getId(),
-                Map.of("amount", amount)
+                Map.of(
+                        "amount", amount,
+                        "distributorUserId", distributor.getUser().getId().toString(),
+                        "reason", tx.getReference(),
+                        "ip", ip == null || ip.isBlank() ? "unknown" : ip
+                )
         );
         return toWallet(wallet);
+    }
+
+    @EventListener
+    @Transactional
+    public void grantWelcomeCredits(DistributorCreatedEvent event) {
+        int amount = appProperties.getCredits().getWelcome();
+        if (amount <= 0) {
+            return;
+        }
+        Distributor distributor = event.distributor();
+        CreditWallet wallet = getOrCreate(distributor);
+        if (transactionRepository.existsByWalletIdAndType(wallet.getId(), CreditTransactionType.GRANT)) {
+            return;
+        }
+        wallet.setBalance(wallet.getBalance() + amount);
+        walletRepository.save(wallet);
+
+        CreditTransaction tx = new CreditTransaction();
+        tx.setWallet(wallet);
+        tx.setType(CreditTransactionType.GRANT);
+        tx.setAmount(amount);
+        tx.setBalanceAfter(wallet.getBalance());
+        tx.setReference("Créditos de bienvenida");
+        transactionRepository.save(tx);
+        analyticsService.record(
+                AnalyticsEventType.CREDITS_GRANTED,
+                distributor.getUser().getId(),
+                distributor.getId(),
+                Map.of("amount", amount, "reason", "welcome")
+        );
     }
 
     @Transactional

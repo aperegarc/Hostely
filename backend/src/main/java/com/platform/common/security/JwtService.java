@@ -42,16 +42,19 @@ public class JwtService {
         }
     }
 
-    public String generateToken(UUID userId, String role) {
+    public IssuedToken generateToken(UUID userId, String role) {
         Instant now = Instant.now();
         Instant expiry = now.plusMillis(properties.getJwt().getExpirationMs());
-        return Jwts.builder()
+        String jti = UUID.randomUUID().toString();
+        String token = Jwts.builder()
+                .id(jti)
                 .subject(userId.toString())
                 .claim("role", role)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiry))
                 .signWith(signingKey())
                 .compact();
+        return new IssuedToken(token, jti, expiry);
     }
 
     public Claims parse(String token) {

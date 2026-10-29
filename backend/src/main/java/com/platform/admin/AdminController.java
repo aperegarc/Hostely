@@ -4,12 +4,17 @@ import com.platform.admin.dto.AdminMatchResponse;
 import com.platform.admin.dto.AdminNeedResponse;
 import com.platform.admin.dto.AdminUserResponse;
 import com.platform.admin.dto.CatalogWriteRequest;
+import com.platform.admin.dto.FunnelResponse;
+import com.platform.analytics.AnalyticsEventRepository;
+import com.platform.analytics.AnalyticsEventType;
 import com.platform.catalog.Category;
 import com.platform.catalog.CategoryRepository;
 import com.platform.catalog.EstablishmentType;
 import com.platform.catalog.EstablishmentTypeRepository;
 import com.platform.catalog.dto.CatalogItemResponse;
+import com.platform.auth.AuthService;
 import com.platform.common.api.DomainException;
+import com.platform.common.security.CurrentUser;
 import com.platform.credits.CreditService;
 import com.platform.credits.CreditTransactionRepository;
 import com.platform.credits.dto.CreditTransactionResponse;
@@ -25,11 +30,13 @@ import com.platform.hostelries.HostelryStatus;
 import com.platform.hostelries.dto.HostelryResponse;
 import com.platform.leads.LeadUnlock;
 import com.platform.leads.LeadUnlockRepository;
+import com.platform.matching.DealOutcome;
 import com.platform.matching.MatchRepository;
 import com.platform.needs.NeedRepository;
 import com.platform.users.User;
 import com.platform.users.UserRepository;
 import com.platform.users.UserStatus;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -66,6 +73,9 @@ public class AdminController {
     private final CategoryRepository categoryRepository;
     private final EstablishmentTypeRepository establishmentTypeRepository;
     private final CreditService creditService;
+    private final AuthService authService;
+    private final CurrentUser currentUser;
+    private final AnalyticsEventRepository analyticsEventRepository;
 
     public AdminController(
             UserRepository userRepository,
@@ -77,7 +87,10 @@ public class AdminController {
             CreditTransactionRepository creditTransactionRepository,
             CategoryRepository categoryRepository,
             EstablishmentTypeRepository establishmentTypeRepository,
-            CreditService creditService
+            CreditService creditService,
+            AuthService authService,
+            CurrentUser currentUser,
+            AnalyticsEventRepository analyticsEventRepository
     ) {
         this.userRepository = userRepository;
         this.hostelryRepository = hostelryRepository;
@@ -89,6 +102,28 @@ public class AdminController {
         this.categoryRepository = categoryRepository;
         this.establishmentTypeRepository = establishmentTypeRepository;
         this.creditService = creditService;
+        this.authService = authService;
+        this.currentUser = currentUser;
+        this.analyticsEventRepository = analyticsEventRepository;
+    }
+
+    @GetMapping("/funnel")
+    public FunnelResponse funnel() {
+        return new FunnelResponse(
+                analyticsEventRepository.countByEventType(AnalyticsEventType.USER_REGISTERED),
+                analyticsEventRepository.countByEventType(AnalyticsEventType.BUSINESS_CREATED),
+                analyticsEventRepository.countByEventType(AnalyticsEventType.NEED_CREATED),
+                analyticsEventRepository.countByEventType(AnalyticsEventType.DISTRIBUTOR_COVERAGE_CREATED),
+                analyticsEventRepository.countByEventType(AnalyticsEventType.MATCH_CREATED),
+                analyticsEventRepository.countByEventType(AnalyticsEventType.INTEREST_CREATED),
+                analyticsEventRepository.countByEventType(AnalyticsEventType.LEAD_UNLOCKED),
+                analyticsEventRepository.countByEventType(AnalyticsEventType.CREDITS_PURCHASED),
+                analyticsEventRepository.countByEventType(AnalyticsEventType.DISTRIBUTOR_INVITED),
+                analyticsEventRepository.countByEventType(AnalyticsEventType.INTEREST_REMINDED),
+                matchRepository.countByOutcome(DealOutcome.WON),
+                matchRepository.countByOutcome(DealOutcome.LOST),
+                analyticsEventRepository.countByEventType(AnalyticsEventType.INTEREST_LIMIT_REACHED)
+        );
     }
 
     @GetMapping("/users")
@@ -133,6 +168,9 @@ public class AdminController {
         Hostelry hostelry = hostelryRepository.findById(id)
                 .orElseThrow(() -> DomainException.notFound("Hostelry not found"));
         hostelry.setStatus(HostelryStatus.SUSPENDED);
+        User owner = hostelry.getUser();
+        owner.setStatus(UserStatus.SUSPENDED);
+        authService.invalidateSessions(owner);
         return HostelryResponse.from(hostelryRepository.save(hostelry));
     }
 
@@ -149,6 +187,9 @@ public class AdminController {
         Distributor distributor = distributorRepository.findById(id)
                 .orElseThrow(() -> DomainException.notFound("Distributor not found"));
         distributor.setStatus(DistributorStatus.SUSPENDED);
+        User owner = distributor.getUser();
+        owner.setStatus(UserStatus.SUSPENDED);
+        authService.invalidateSessions(owner);
         return DistributorResponse.from(distributorRepository.save(distributor));
     }
 
@@ -185,8 +226,15 @@ public class AdminController {
     }
 
     @PostMapping("/credits/grant")
-    public WalletResponse grant(@Valid @RequestBody GrantCreditsRequest request) {
-        return creditService.grant(request.distributorId(), request.amount(), request.reason());
+    public WalletResponse grant(@Valid @RequestBody GrantCreditsRequest request, HttpServletRequest httpRequest) {
+        String ip = httpRequest.getRemoteAddr();
+        return creditService.grant(
+                currentUser.requireUserId(),
+                request.distributorId(),
+                request.amount(),
+                request.reason(),
+                ip
+        );
     }
 
     @GetMapping("/catalog/categories")
@@ -244,7 +292,18 @@ public class AdminController {
     private AdminUserResponse setStatus(UUID id, UserStatus status) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> DomainException.notFound("User not found"));
+        if (user.getId().equals(currentUser.requireUserId()) && status == UserStatus.SUSPENDED) {
+            throw DomainException.badRequest("You cannot suspend your own admin account");
+        }
         user.setStatus(status);
+        if (status == UserStatus.SUSPENDED) {
+            authService.invalidateSessions(user);
+            hostelryRepository.findByUserId(id).ifPresent(hostelry -> hostelry.setStatus(HostelryStatus.SUSPENDED));
+            distributorRepository.findByUserId(id).ifPresent(distributor -> distributor.setStatus(DistributorStatus.SUSPENDED));
+        } else if (status == UserStatus.ACTIVE && user.getDeletedAt() == null) {
+            hostelryRepository.findByUserId(id).ifPresent(hostelry -> hostelry.setStatus(HostelryStatus.ACTIVE));
+            distributorRepository.findByUserId(id).ifPresent(distributor -> distributor.setStatus(DistributorStatus.ACTIVE));
+        }
         return toUserResponse(userRepository.save(user));
     }
 

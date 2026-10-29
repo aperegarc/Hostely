@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { CircleMarker, MapContainer, TileLayer, useMapEvents } from "react-leaflet";
-import { api, ApiError } from "../api/client";
+import { api, errorMessage } from "../api/client";
 import type { CatalogItem, HostelryResponse } from "../api/types";
+import { AccountPrivacyCard } from "../components/AccountPrivacyCard";
 import { AuthImage } from "../components/AuthImage";
 import { Icon } from "../components/Icon";
 import { Card, ErrorBanner, Field, Form, Page, PrimaryButton, SecondaryButton, inputClass } from "../components/ui";
@@ -91,14 +92,29 @@ export function HostelryProfilePage() {
     event.preventDefault();
     setError(null);
     setSaved(false);
+    if (!form.establishmentTypeId) {
+      setError("Elige el tipo de establecimiento.");
+      return;
+    }
+    const payload = {
+      ...form,
+      tradeName: form.tradeName.trim(),
+      city: form.city.trim(),
+      province: form.province.trim(),
+      address: form.address.trim(),
+      contactName: form.contactName.trim(),
+      phone: form.phone.trim(),
+      email: form.email.trim().toLowerCase(),
+      bio: form.bio.trim(),
+    };
     try {
       applyProfile(await api<HostelryResponse>("/hostelries/me", {
         method: "PUT",
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       }));
       setSaved(true);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "No se pudo guardar");
+      setError(errorMessage(err, "No se pudo guardar"));
     }
   }
 
@@ -109,7 +125,7 @@ export function HostelryProfilePage() {
     try {
       applyProfile(await api<HostelryResponse>(path, { method: "POST", body: data }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "No se pudo subir la imagen");
+      setError(errorMessage(err, "No se pudo subir la imagen"));
     }
   }
 
@@ -118,7 +134,7 @@ export function HostelryProfilePage() {
     try {
       applyProfile(await api<HostelryResponse>(`/hostelries/me/photos/${photoId}`, { method: "DELETE" }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "No se pudo borrar la foto");
+      setError(errorMessage(err, "No se pudo borrar la foto"));
     }
   }
 
@@ -231,7 +247,13 @@ export function HostelryProfilePage() {
             <p className="text-xs text-muted">{form.bio.length}/280</p>
           </Field>
           <Field label="Tipo de establecimiento">
-            <select className={inputClass} value={form.establishmentTypeId} onChange={(e) => setForm({ ...form, establishmentTypeId: e.target.value })}>
+            <select
+              className={inputClass}
+              value={form.establishmentTypeId}
+              onChange={(e) => setForm({ ...form, establishmentTypeId: e.target.value })}
+              required
+            >
+              {types.length === 0 && <option value="">Cargando tipos…</option>}
               {types.map((t) => (
                 <option key={t.id} value={t.id}>{t.name}</option>
               ))}
@@ -282,6 +304,7 @@ export function HostelryProfilePage() {
           <PrimaryButton type="submit">Guardar</PrimaryButton>
         </Form>
       </Card>
+      <AccountPrivacyCard />
     </Page>
   );
 }

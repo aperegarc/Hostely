@@ -1,58 +1,77 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import { api } from "../api/client";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { api, onUnauthorized } from "../api/client";
 import type { AuthResponse, Role, UserResponse } from "../api/types";
 
 interface AuthState {
-  token: string | null;
   user: UserResponse | null;
+  ready: boolean;
   login: (email: string, password: string) => Promise<UserResponse>;
-  register: (email: string, password: string, role: Role, gdprConsent: boolean) => Promise<UserResponse>;
-  logout: () => void;
+  register: (email: string, password: string, role: Role, gdprConsent: boolean) => Promise<AuthResponse>;
+  acceptSession: (user: UserResponse) => void;
+  logout: () => Promise<void>;
+  endSession: () => void;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
 
-function readUser(): UserResponse | null {
-  const raw = localStorage.getItem("user");
-  return raw ? (JSON.parse(raw) as UserResponse) : null;
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem("token"));
-  const [user, setUser] = useState<UserResponse | null>(readUser);
+  const [user, setUser] = useState<UserResponse | null>(null);
+  const [ready, setReady] = useState(false);
 
-  const persist = (response: AuthResponse) => {
-    localStorage.setItem("token", response.token);
-    localStorage.setItem("user", JSON.stringify(response.user));
-    setToken(response.token);
+  const endSession = useCallback(() => {
+    setUser(null);
+  }, []);
+
+  useEffect(() => {
+    onUnauthorized(() => {
+      setUser(null);
+      if (window.location.pathname.startsWith("/app")) {
+        window.location.assign("/login");
+      }
+    });
+    api<UserResponse>("/auth/me")
+      .then(setUser)
+      .catch(() => setUser(null))
+      .finally(() => setReady(true));
+    return () => onUnauthorized(null);
+  }, []);
+
+  const login = useCallback(async (email: string, password: string) => {
+    const response = await api<AuthResponse>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
     setUser(response.user);
     return response.user;
-  };
+  }, []);
+
+  const register = useCallback(async (email: string, password: string, role: Role, gdprConsent: boolean) => {
+    const response = await api<AuthResponse>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ email, password, role, gdprConsent }),
+    });
+    if (!response.verificationRequired && response.user.status === "ACTIVE") {
+      setUser(response.user);
+    }
+    return response;
+  }, []);
+
+  const acceptSession = useCallback((next: UserResponse) => {
+    setUser(next);
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      await api("/auth/logout", { method: "POST" });
+    } catch {
+      /* la cookie puede haber caducado ya */
+    }
+    endSession();
+  }, [endSession]);
 
   const value = useMemo<AuthState>(
-    () => ({
-      token,
-      user,
-      async login(email, password) {
-        return persist(await api<AuthResponse>("/auth/login", {
-          method: "POST",
-          body: JSON.stringify({ email, password }),
-        }));
-      },
-      async register(email, password, role, gdprConsent) {
-        return persist(await api<AuthResponse>("/auth/register", {
-          method: "POST",
-          body: JSON.stringify({ email, password, role, gdprConsent }),
-        }));
-      },
-      logout() {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-        setToken(null);
-        setUser(null);
-      },
-    }),
-    [token, user],
+    () => ({ user, ready, login, register, acceptSession, logout, endSession }),
+    [user, ready, login, register, acceptSession, logout, endSession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,10 +1,12 @@
 package com.platform.matching;
 
 import com.platform.distributors.Distributor;
+import com.platform.needs.NeedStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -24,6 +26,8 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
 
     Optional<Match> findByIdAndHostelryId(UUID id, UUID hostelryId);
 
+    boolean existsByDistributorIdAndHostelryId(UUID distributorId, UUID hostelryId);
+
     boolean existsByDistributorIdAndHostelryIdAndStatusIn(
             UUID distributorId,
             UUID hostelryId,
@@ -33,6 +37,43 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
     List<Match> findByDistributorAndStatusInOrderByCreatedAtDesc(
             Distributor distributor,
             Collection<MatchStatus> statuses
+    );
+
+    /**
+     * Distributors each hostelry is connected with (interest shown or accepted) on a still-active need.
+     * Rows are {hostelryId, count}.
+     */
+    @Query("""
+            SELECT m.hostelry.id, COUNT(m) FROM Match m
+            WHERE m.hostelry.id IN :hostelryIds
+              AND m.status IN :statuses
+              AND EXISTS (
+                  SELECT 1 FROM MatchNeed mn
+                  WHERE mn.match = m AND mn.need.status = :needStatus
+              )
+            GROUP BY m.hostelry.id
+            """)
+    List<Object[]> countConnectionsByHostelry(
+            @Param("hostelryIds") Collection<UUID> hostelryIds,
+            @Param("statuses") Collection<MatchStatus> statuses,
+            @Param("needStatus") NeedStatus needStatus
+    );
+
+    long countByOutcome(DealOutcome outcome);
+
+    @Query("""
+            SELECT m FROM Match m
+            JOIN FETCH m.distributor d
+            JOIN FETCH d.user
+            JOIN FETCH m.hostelry h
+            JOIN FETCH h.user
+            WHERE m.status = :status
+              AND m.interestReminderSentAt IS NULL
+              AND m.updatedAt <= :cutoff
+            """)
+    List<Match> findInterestRemindersDue(
+            @Param("status") MatchStatus status,
+            @Param("cutoff") Instant cutoff
     );
 
     @Query("""

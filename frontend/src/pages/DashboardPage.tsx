@@ -25,6 +25,9 @@ export function DashboardPage() {
         <Card>
           <TextLink to="/app/admin/credits">Otorgar créditos</TextLink>
         </Card>
+        <Card>
+          <TextLink to="/app/admin/funnel">Embudo de lanzamiento</TextLink>
+        </Card>
       </div>
     </Page>
   );
@@ -177,8 +180,13 @@ function HostelerDashboard() {
       <section>
         <h2 className="mb-4 font-serif text-xl font-semibold text-ink">Sugerencias para ti</h2>
         {suggested.length === 0 ? (
-          <EmptyState title="Todavía no hay coincidencias">
-            Publica una necesidad activa para ver distribuidores de tu zona.
+          <EmptyState
+            title={active.length > 0 ? "Hay necesidad, pero nadie cubre tu punto" : "Todavía no hay coincidencias"}
+            action={<TextLink to="/app/matches">Invitar a un proveedor</TextLink>}
+          >
+            {active.length > 0
+              ? "El matching está bien: en el lanzamiento de Vigo–Pontevedra aún hay pocos distribuidores. Invita al que ya te sirve."
+              : "Publica una necesidad activa para ver distribuidores de tu zona."}
           </EmptyState>
         ) : (
           <div className="-mx-5 flex gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0">

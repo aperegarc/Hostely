@@ -12,6 +12,10 @@ app:
     rate-limit-enabled: true
     trust-forwarded-for: true
     open-api-enabled: false
+    email-verification-required: true
+    cookie-secure: true
+  geo:
+    restrict-to-launch-region: true
 
 springdoc:
   api-docs:

@@ -18,6 +18,7 @@ app:
     expiration-ms: 3600000
   credits:
     unlock-cost: 1
+    welcome: 0
   ads:
     credit-cost: 10
     duration-days: 7
@@ -25,6 +26,13 @@ app:
     rate-limit-enabled: false
     allow-insecure-defaults: true
     open-api-enabled: false
+    email-verification-required: false
+    cookie-secure: false
+  geo:
+    restrict-to-launch-region: false
+  stripe:
+    secret-key:
+    webhook-secret:
   cors:
     allowed-origins: http://localhost:5173
   mail:

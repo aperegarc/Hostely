@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { api } from "../api/client";
+import { Link, useSearchParams } from "react-router-dom";
+import { api, errorMessage } from "../api/client";
 import type { CreditPackage, CreditTransaction, WalletResponse } from "../api/types";
 import { Icon } from "../components/Icon";
-import { EmptyState, PrimaryButton, Skeleton } from "../components/ui";
+import { EmptyState, ErrorBanner, PrimaryButton, Skeleton } from "../components/ui";
 
 function typeLabel(type: string): string {
   if (type === "GRANT") return "Otorgado";
@@ -29,11 +29,20 @@ function packBlurb(name: string): string {
   return "Los otorga un administrador según vuestro acuerdo.";
 }
 
+function packPrice(pack: CreditPackage): string | null {
+  if (!pack.priceCents || pack.priceCents <= 0) return null;
+  return (pack.priceCents / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" });
+}
+
 export function CreditsPage() {
+  const [params] = useSearchParams();
   const [wallet, setWallet] = useState<WalletResponse | null>(null);
   const [txs, setTxs] = useState<CreditTransaction[] | null>(null);
   const [packs, setPacks] = useState<CreditPackage[]>([]);
-  const [askAdmin, setAskAdmin] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [buyingId, setBuyingId] = useState<string | null>(null);
+  const paid = params.get("paid") === "1";
+  const canceled = params.get("canceled") === "1";
 
   useEffect(() => {
     Promise.all([
@@ -53,6 +62,21 @@ export function CreditsPage() {
       });
   }, []);
 
+  async function buy(pack: CreditPackage) {
+    setError(null);
+    setBuyingId(pack.id);
+    try {
+      const checkout = await api<{ url: string }>("/credits/checkout", {
+        method: "POST",
+        body: JSON.stringify({ packageId: pack.id }),
+      });
+      window.location.assign(checkout.url);
+    } catch (err) {
+      setError(errorMessage(err, "No se pudo abrir el pago"));
+      setBuyingId(null);
+    }
+  }
+
   if (!txs) {
     return <Skeleton className="h-40" />;
   }
@@ -66,8 +90,19 @@ export function CreditsPage() {
           Panel de créditos
         </h1>
         <p className="mt-2 max-w-2xl text-muted">
-          Un crédito abre un cliente. En el MVP los otorga un administrador.
+          Un crédito abre un cliente. Compra un pack con tarjeta o pide un grant a un administrador en local.
         </p>
+        {paid && (
+          <p className="mt-3 rounded-lg border border-line bg-ok-bg px-4 py-3 text-sm text-ok">
+            Pago recibido. El saldo se actualiza cuando Stripe confirma el webhook.
+          </p>
+        )}
+        {canceled && (
+          <p className="mt-3 rounded-lg border border-line bg-surface-bright px-4 py-3 text-sm text-muted">
+            Has cancelado el pago. El saldo no ha cambiado.
+          </p>
+        )}
+        <ErrorBanner message={error} />
       </header>
 
       <div className="flex flex-col gap-8 md:col-span-8">
@@ -88,15 +123,8 @@ export function CreditsPage() {
             Destacar cuesta {wallet?.adCost ?? 10} créditos y dura {wallet?.adDurationDays ?? 7} días: los hosteleros ven la oferta, no tu teléfono, y las conexiones de esa semana van incluidas.
           </p>
           <div className="relative z-10 mt-6">
-            <PrimaryButton className="px-6 py-3" onClick={() => setAskAdmin(true)}>
-              Solicitar más
-            </PrimaryButton>
+            <p className="text-sm text-muted">Elige un pack a la derecha para pagar con tarjeta.</p>
           </div>
-          {askAdmin && (
-            <p className="relative z-10 mt-4 rounded-lg border border-line bg-surface-bright p-4 text-sm text-muted">
-              No hay compra en línea. Pide a un administrador que te asigne un pack de la vitrina.
-            </p>
-          )}
           <p className="relative z-10 mt-4 text-sm">
             <Link className="font-semibold text-primary hover:underline" to="/app/ads">Destacar en vitrina de hosteleros</Link>
           </p>
@@ -189,6 +217,18 @@ export function CreditsPage() {
                     <span className="text-sm font-normal text-muted">créditos</span>
                   </div>
                   <p className="text-sm text-muted">{packBlurb(pack.name)}</p>
+                  {packPrice(pack) && (
+                    <p className="mt-2 text-sm font-semibold text-ink">{packPrice(pack)}</p>
+                  )}
+                  <div className="mt-3">
+                    <PrimaryButton
+                      className="w-full"
+                      disabled={buyingId === pack.id}
+                      onClick={() => void buy(pack)}
+                    >
+                      {buyingId === pack.id ? "Abriendo Stripe…" : "Comprar"}
+                    </PrimaryButton>
+                  </div>
                 </div>
               ))}
             </div>
@@ -196,7 +236,7 @@ export function CreditsPage() {
           <div className="mt-6 flex items-start gap-3 rounded-lg border border-line bg-surface-bright p-4">
             <Icon name="info" className="mt-0.5 text-xl text-muted" />
             <p className="text-sm text-muted">
-              <strong className="text-ink">Nota:</strong> los packs los otorga un administrador. No hay compra ni Stripe en este MVP.
+              <strong className="text-ink">Nota:</strong> en producción el pago es Stripe Checkout. Si ves que no está configurado, un administrador puede otorgar el pack a mano.
             </p>
           </div>
         </div>

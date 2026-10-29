@@ -6,6 +6,7 @@ import com.platform.catalog.EstablishmentType;
 import com.platform.catalog.EstablishmentTypeRepository;
 import com.platform.common.api.DomainException;
 import com.platform.common.geo.GeoFactory;
+import com.platform.common.geo.LaunchRegion;
 import com.platform.hostelries.dto.HostelryResponse;
 import com.platform.hostelries.dto.HostelryShowcaseResponse;
 import com.platform.hostelries.dto.UpsertHostelryRequest;
@@ -26,19 +27,22 @@ public class HostelryService {
     private final UserRepository userRepository;
     private final EstablishmentTypeRepository establishmentTypeRepository;
     private final AnalyticsService analyticsService;
+    private final LaunchRegion launchRegion;
 
     public HostelryService(
             HostelryRepository hostelryRepository,
             HostelryPhotoRepository hostelryPhotoRepository,
             UserRepository userRepository,
             EstablishmentTypeRepository establishmentTypeRepository,
-            AnalyticsService analyticsService
+            AnalyticsService analyticsService,
+            LaunchRegion launchRegion
     ) {
         this.hostelryRepository = hostelryRepository;
         this.hostelryPhotoRepository = hostelryPhotoRepository;
         this.userRepository = userRepository;
         this.establishmentTypeRepository = establishmentTypeRepository;
         this.analyticsService = analyticsService;
+        this.launchRegion = launchRegion;
     }
 
     @Transactional(readOnly = true)
@@ -57,12 +61,14 @@ public class HostelryService {
         EstablishmentType type = establishmentTypeRepository.findById(request.establishmentTypeId())
                 .filter(EstablishmentType::isActive)
                 .orElseThrow(() -> DomainException.badRequest("Unknown establishment type"));
+        launchRegion.assertPoint(request.latitude(), request.longitude());
 
         boolean created = false;
         Hostelry hostelry = hostelryRepository.findByUserId(userId).orElseGet(Hostelry::new);
         if (hostelry.getId() == null) {
             hostelry.setUser(user);
             created = true;
+            hostelry.setStatus(HostelryStatus.ACTIVE);
         }
         hostelry.setTradeName(request.tradeName().trim());
         hostelry.setLegalName(blankToNull(request.legalName()));
@@ -76,7 +82,6 @@ public class HostelryService {
         hostelry.setPhone(request.phone().trim());
         hostelry.setEmail(request.email().trim());
         hostelry.setBio(blankToNull(request.bio()));
-        hostelry.setStatus(HostelryStatus.ACTIVE);
         hostelryRepository.save(hostelry);
         if (created) {
             analyticsService.record(AnalyticsEventType.BUSINESS_CREATED, userId, hostelry.getId());

@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import type { HostelryMatch } from "../api/types";
 import { Icon } from "../components/Icon";
 import { RatingMini } from "../components/RatingStars";
+import { InviteDistributorCard } from "../components/InviteDistributorCard";
 import { Badge, CategoryChip, EmptyState, Page, Skeleton } from "../components/ui";
 
 export function HostelryMatchesPage() {
@@ -45,9 +46,12 @@ export function HostelryMatchesPage() {
       subtitle="Gestiona tus conexiones con distribuidores y descubre quién cubre tus necesidades."
     >
       {matches.length === 0 && (
-        <EmptyState title="Aún no hay coincidencias">
-          Publica una necesidad activa para ver distribuidores de tu zona.
-        </EmptyState>
+        <div className="flex flex-col gap-6">
+          <EmptyState title="Nadie cubre tu punto todavía">
+            Si ya publicaste una necesidad activa y aquí no hay nadie, no es un fallo: en este lanzamiento hay pocos distribuidores en Vigo–Pontevedra. Invita al que ya te sirve.
+          </EmptyState>
+          <InviteDistributorCard />
+        </div>
       )}
       {matches.length > 0 && (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -153,6 +157,11 @@ export function HostelryMatchesPage() {
               </div>
             </section>
           </aside>
+        </div>
+      )}
+      {matches.length > 0 && (
+        <div className="mt-8">
+          <InviteDistributorCard compact />
         </div>
       )}
     </Page>

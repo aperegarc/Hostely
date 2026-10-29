@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { api, ApiError } from "../api/client";
-import { Badge, Card, ErrorBanner, Field, Form, Page, PrimaryButton, inputClass } from "../components/ui";
+import { api, ApiError, errorMessage } from "../api/client";
+import { useAuth } from "../auth/AuthContext";
+import { Badge, Card, ErrorBanner, Field, Form, Page, PrimaryButton, SecondaryButton, inputClass } from "../components/ui";
 
 interface AdminUser {
   id: string;
   email: string;
   role: "HOSTELER" | "DISTRIBUTOR" | "ADMIN";
-  status: "ACTIVE" | "SUSPENDED";
+  status: "PENDING" | "ACTIVE" | "SUSPENDED";
   createdAt: string;
   displayName: string;
   city?: string | null;
@@ -53,7 +54,15 @@ function roleLabel(role: AdminUser["role"]) {
 }
 
 function userStatusLabel(status: AdminUser["status"]) {
-  return status === "ACTIVE" ? "Activo" : "Suspendido";
+  if (status === "ACTIVE") return "Activo";
+  if (status === "PENDING") return "Pendiente de correo";
+  return "Suspendido";
+}
+
+function userStatusTone(status: AdminUser["status"]): "ok" | "wait" | "danger" {
+  if (status === "ACTIVE") return "ok";
+  if (status === "PENDING") return "wait";
+  return "danger";
 }
 
 function needStatusLabel(status: string) {
@@ -99,13 +108,34 @@ function CopyId({ label, value }: { label: string; value: string }) {
 }
 
 export function AdminUsersPage() {
+  const { user: me } = useAuth();
   const [users, setUsers] = useState<AdminUser[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  function load() {
+    api<{ content: AdminUser[] }>("/admin/users")
+      .then((page) => setUsers(page.content))
+      .catch(() => setUsers([]));
+  }
+
   useEffect(() => {
-    api<{ content: AdminUser[] }>("/admin/users").then((page) => setUsers(page.content)).catch(() => setUsers([]));
+    load();
   }, []);
+
+  async function setStatus(user: AdminUser, action: "suspend" | "activate") {
+    setError(null);
+    try {
+      const updated = await api<AdminUser>(`/admin/users/${user.id}/${action}`, { method: "POST" });
+      setUsers((current) => current.map((item) => (item.id === updated.id ? { ...item, ...updated } : item)));
+    } catch (err) {
+      setError(errorMessage(err, "No se pudo cambiar el estado"));
+    }
+  }
+
   return (
     <Page title="Usuarios">
-          {users.length === 0 && <Card className="text-sm text-muted">No hay usuarios.</Card>}
+      <ErrorBanner message={error} />
+      {users.length === 0 && <Card className="text-sm text-muted">No hay usuarios.</Card>}
       <div className="grid gap-3">
         {users.map((user) => (
           <Card key={user.id}>
@@ -116,7 +146,7 @@ export function AdminUsersPage() {
               </div>
               <div className="flex flex-wrap gap-2">
                 <Badge>{roleLabel(user.role)}</Badge>
-                <Badge tone={user.status === "ACTIVE" ? "ok" : "wait"}>{userStatusLabel(user.status)}</Badge>
+                <Badge tone={userStatusTone(user.status)}>{userStatusLabel(user.status)}</Badge>
               </div>
             </div>
             <p className="mt-2 text-sm text-muted">
@@ -131,6 +161,20 @@ export function AdminUsersPage() {
                 />
               )}
             </div>
+            {user.id !== me?.id && user.role !== "ADMIN" && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {user.status !== "SUSPENDED" && (
+                  <SecondaryButton type="button" onClick={() => void setStatus(user, "suspend")}>
+                    Suspender
+                  </SecondaryButton>
+                )}
+                {user.status === "SUSPENDED" && (
+                  <PrimaryButton type="button" onClick={() => void setStatus(user, "activate")}>
+                    Activar
+                  </PrimaryButton>
+                )}
+              </div>
+            )}
           </Card>
         ))}
       </div>
@@ -236,6 +280,7 @@ export function AdminCreditsPage() {
   const [distributors, setDistributors] = useState<AdminDistributor[]>([]);
   const [distributorId, setDistributorId] = useState("");
   const [amount, setAmount] = useState("20");
+  const [reason, setReason] = useState("Ajuste manual");
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
 
@@ -255,7 +300,11 @@ export function AdminCreditsPage() {
     try {
       const wallet = await api<{ balance: number }>("/admin/credits/grant", {
         method: "POST",
-        body: JSON.stringify({ distributorId, amount: Number(amount), reason: "Admin grant" }),
+        body: JSON.stringify({
+          distributorId,
+          amount: Number(amount),
+          reason: reason.trim() || "Admin grant",
+        }),
       });
       const chosen = distributors.find((item) => item.id === distributorId);
       setOk(`Créditos otorgados a ${chosen?.companyName ?? "el distribuidor"}. Saldo actual: ${wallet.balance}`);
@@ -286,12 +335,93 @@ export function AdminCreditsPage() {
             </select>
           </Field>
           {distributorId && <CopyId label="ID de perfil" value={distributorId} />}
-          <Field label="Cantidad">
-            <input className={inputClass} type="number" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <Field label="Cantidad (máximo 500)">
+            <input
+              className={inputClass}
+              type="number"
+              min={1}
+              max={500}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              required
+            />
+          </Field>
+          <Field label="Motivo (queda en auditoría)">
+            <input
+              className={inputClass}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              maxLength={200}
+            />
           </Field>
           <PrimaryButton type="submit">Otorgar</PrimaryButton>
         </Form>
       </Card>
+    </Page>
+  );
+}
+
+interface FunnelResponse {
+  registered: number;
+  businesses: number;
+  needs: number;
+  coverage: number;
+  matches: number;
+  interests: number;
+  unlocks: number;
+  purchases: number;
+  invites: number;
+  reminders: number;
+  dealsWon: number;
+  dealsLost: number;
+  interestLimitHits: number;
+}
+
+export function AdminFunnelPage() {
+  const [funnel, setFunnel] = useState<FunnelResponse | null>(null);
+
+  useEffect(() => {
+    api<FunnelResponse>("/admin/funnel").then(setFunnel).catch(() => setFunnel(null));
+  }, []);
+
+  const rows: { label: string; value: number; hint: string }[] = funnel
+    ? [
+        { label: "Registros", value: funnel.registered, hint: "Cuentas creadas" },
+        { label: "Negocios", value: funnel.businesses, hint: "Perfil hostelero o distribuidor" },
+        { label: "Necesidades", value: funnel.needs, hint: "Publicadas por hosteleros" },
+        { label: "Zonas", value: funnel.coverage, hint: "Cobertura de distribuidores" },
+        { label: "Matches", value: funnel.matches, hint: "Coincidencias geo + categoría" },
+        { label: "Intereses", value: funnel.interests, hint: "El hostelero pidió contacto" },
+        { label: "Unlocks", value: funnel.unlocks, hint: "El KPI: ¿pagan el crédito?" },
+        { label: "Compras Stripe", value: funnel.purchases, hint: "Packs pagados" },
+        { label: "Invitaciones", value: funnel.invites, hint: "Hostelero invita proveedor" },
+        { label: "Recordatorios", value: funnel.reminders, hint: "Interés sin unlock a 7 días" },
+        { label: "Clientes ganados", value: funnel.dealsWon, hint: "El distribuidor cerró la venta (ROI)" },
+        { label: "No salieron", value: funnel.dealsLost, hint: "Conexión aceptada sin venta" },
+        {
+          label: "Tasa de cierre",
+          value: funnel.unlocks > 0 ? Math.round((funnel.dealsWon / funnel.unlocks) * 100) : 0,
+          hint: "% de unlocks que acaban en cliente",
+        },
+        { label: "Tope de proveedores", value: funnel.interestLimitHits, hint: "Hosteleros que llegaron al máximo" },
+      ]
+    : [];
+
+  return (
+    <Page title="Embudo" subtitle="Conteos de analytics_events. El número que importa es Unlocks.">
+      {!funnel ? (
+        <p className="text-sm text-muted">No se pudo cargar el embudo.</p>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {rows.map((row) => (
+            <Card key={row.label}>
+              <p className="text-sm font-semibold text-muted">{row.label}</p>
+              <p className="mt-1 font-serif text-3xl font-semibold text-primary">{row.value}</p>
+              <p className="mt-1 text-xs text-muted">{row.hint}</p>
+            </Card>
+          ))}
+        </div>
+      )}
     </Page>
   );
 }

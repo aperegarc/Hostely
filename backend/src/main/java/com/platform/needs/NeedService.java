@@ -102,6 +102,9 @@ public class NeedService {
         need.setTitle(blankToNull(request.title()));
         need.setDescription(blankToNull(request.description()));
         need.setExpiresAt(request.expiresAt());
+        need.setUrgency(request.urgency());
+        need.setMonthlySpend(request.monthlySpend());
+        need.setSwitchReason(request.switchReason());
     }
 
     private Need requireOwned(UUID userId, UUID needId) {

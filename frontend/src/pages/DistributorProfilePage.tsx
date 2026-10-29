@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api, errorMessage } from "../api/client";
 import type { CatalogItem, DistributorResponse, ProductItem } from "../api/types";
+import { AccountPrivacyCard } from "../components/AccountPrivacyCard";
 import { CatalogPreview } from "../components/CatalogPreview";
 import { Card, ErrorBanner, Field, Form, Page, PrimaryButton, inputClass } from "../components/ui";
 
@@ -69,10 +70,27 @@ export function DistributorProfilePage() {
     event.preventDefault();
     setError(null);
     setSaved(false);
+    if (form.categoryIds.length === 0) {
+      setError("Marca al menos una categoría de lo que vendes.");
+      return;
+    }
+    if (form.establishmentTypeIds.length === 0) {
+      setError("Marca al menos un tipo de establecimiento al que sirves.");
+      return;
+    }
     try {
       const next = await api<DistributorResponse>("/distributors/me", {
         method: "PUT",
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          companyName: form.companyName.trim(),
+          contactName: form.contactName.trim(),
+          phone: form.phone.trim(),
+          email: form.email.trim().toLowerCase(),
+          city: form.city.trim(),
+          province: form.province.trim(),
+          commercialDescription: form.commercialDescription.trim(),
+        }),
       });
       applyProfile(next);
       setSaved(true);
@@ -277,6 +295,7 @@ export function DistributorProfilePage() {
           {products.length === 0 && <li className="text-sm text-muted">Todavía no hay productos.</li>}
         </ul>
       </Card>
+      <AccountPrivacyCard />
     </Page>
   );
 }

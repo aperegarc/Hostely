@@ -3,6 +3,7 @@ package com.platform.leads;
 import com.platform.common.security.CurrentUser;
 import com.platform.hostelries.HostelryMediaService;
 import com.platform.leads.dto.PublicOpportunityResponse;
+import com.platform.leads.dto.RecordOutcomeRequest;
 import com.platform.ratings.dto.SubmitRatingRequest;
 import jakarta.validation.Valid;
 import org.springframework.core.io.Resource;
@@ -50,6 +51,11 @@ public class OpportunityController {
     @PostMapping("/{id}/introduce")
     public PublicOpportunityResponse introduce(@PathVariable UUID id) {
         return opportunityService.sendIntroduction(currentUser.requireUserId(), id);
+    }
+
+    @PostMapping("/{id}/outcome")
+    public PublicOpportunityResponse outcome(@PathVariable UUID id, @RequestBody RecordOutcomeRequest request) {
+        return opportunityService.recordOutcome(currentUser.requireUserId(), id, request.outcome());
     }
 
     @PostMapping("/{id}/rating")

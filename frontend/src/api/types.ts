@@ -1,5 +1,5 @@
 export type Role = "HOSTELER" | "DISTRIBUTOR" | "ADMIN";
-export type UserStatus = "ACTIVE" | "SUSPENDED";
+export type UserStatus = "PENDING" | "ACTIVE" | "SUSPENDED";
 export type NeedStatus = "DRAFT" | "ACTIVE" | "CLOSED" | "EXPIRED";
 export type MatchStatus = "OPEN" | "INTERESTED" | "UNLOCKED" | "CONTACTED" | "CLOSED";
 
@@ -11,8 +11,9 @@ export interface UserResponse {
 }
 
 export interface AuthResponse {
-  token: string;
+  token?: string | null;
   user: UserResponse;
+  verificationRequired?: boolean;
 }
 
 export interface CatalogItem {
@@ -88,6 +89,10 @@ export interface DistributorPublic {
   email?: string | null;
 }
 
+export type NeedUrgency = "NOW" | "THIS_MONTH" | "EXPLORING";
+export type MonthlySpend = "UNDER_300" | "FROM_300_TO_1000" | "FROM_1000_TO_3000" | "OVER_3000";
+export type SwitchReason = "NEW_OPENING" | "PRICE" | "SERVICE" | "MORE_OPTIONS" | "OTHER";
+
 export interface NeedResponse {
   id: string;
   category: CatalogItem;
@@ -95,6 +100,9 @@ export interface NeedResponse {
   description?: string | null;
   status: NeedStatus;
   expiresAt?: string | null;
+  urgency?: NeedUrgency | null;
+  monthlySpend?: MonthlySpend | null;
+  switchReason?: SwitchReason | null;
 }
 
 export interface GeoPolygon {
@@ -155,6 +163,9 @@ export interface PublicOpportunity {
   mail?: MailDelivery | null;
   report?: OpportunityReport | null;
   showcase?: HostelryShowcase | null;
+  /** Other distributors this hostelero is talking to right now. */
+  otherProviders?: number | null;
+  outcome?: "WON" | "LOST" | null;
 }
 
 export interface HostelryPromotion {
@@ -264,6 +275,7 @@ export interface CreditPackage {
   id: string;
   name: string;
   credits: number;
+  priceCents?: number;
 }
 
 export interface CreditTransaction {

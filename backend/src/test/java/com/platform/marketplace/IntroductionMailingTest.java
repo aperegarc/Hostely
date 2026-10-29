@@ -192,8 +192,10 @@ class IntroductionMailingTest extends AbstractIntegrationTest {
         ArgumentCaptor<MimeMessage> captor = ArgumentCaptor.forClass(MimeMessage.class);
         org.mockito.Mockito.verify(mailSender, atLeast(3)).send(captor.capture());
         List<MimeMessage> messages = captor.getAllValues();
-        assertThat(bodyOf(messages.getFirst())).contains("soy").contains("Ana");
-        assertThat(subjectOf(messages.getFirst())).contains("Barria");
+        List<String> bodies = messages.stream().map(IntroductionMailingTest::uncheckedBody).toList();
+        List<String> subjects = messages.stream().map(IntroductionMailingTest::subjectOf).toList();
+        assertThat(bodies).anyMatch(text -> text.contains("soy") && text.contains("Ana"));
+        assertThat(subjects).anyMatch(subject -> subject.contains("Barria"));
 
         List<String> groupBodies = messages.subList(messages.size() - 2, messages.size()).stream()
                 .map(IntroductionMailingTest::uncheckedBody)

@@ -38,6 +38,12 @@ public class User {
     @Column(name = "gdpr_consent_at", nullable = false)
     private Instant gdprConsentAt;
 
+    @Column(name = "token_valid_after")
+    private Instant tokenValidAfter;
+
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -98,6 +104,22 @@ public class User {
 
     public void setGdprConsentAt(Instant gdprConsentAt) {
         this.gdprConsentAt = gdprConsentAt;
+    }
+
+    public Instant getTokenValidAfter() {
+        return tokenValidAfter;
+    }
+
+    public void setTokenValidAfter(Instant tokenValidAfter) {
+        this.tokenValidAfter = tokenValidAfter;
+    }
+
+    public Instant getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(Instant deletedAt) {
+        this.deletedAt = deletedAt;
     }
 
     public Instant getCreatedAt() {

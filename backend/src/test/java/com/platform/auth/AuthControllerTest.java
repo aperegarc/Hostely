@@ -6,6 +6,9 @@ import com.platform.auth.dto.RegisterRequest;
 import com.platform.support.AbstractIntegrationTest;
 import com.platform.support.AuthSupport;
 import com.platform.users.Role;
+import com.platform.users.User;
+import com.platform.users.UserRepository;
+import com.platform.users.UserStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -16,6 +19,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -28,6 +32,9 @@ class AuthControllerTest extends AbstractIntegrationTest {
 
     @Autowired
     ObjectMapper objectMapper;
+
+    @Autowired
+    UserRepository userRepository;
 
     @Test
     void registerLoginAndMe() throws Exception {
@@ -119,5 +126,57 @@ class AuthControllerTest extends AbstractIntegrationTest {
                         .content(objectMapper.writeValueAsString(
                                 new LoginRequest(email, "nope-nope"))))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void loginSetsHttpOnlySessionCookie() throws Exception {
+        String email = AuthSupport.uniqueEmail("cookie");
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new RegisterRequest(email, "password1", Role.HOSTELER, true))))
+                .andExpect(status().isCreated());
+
+        MvcResult login = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new LoginRequest(email, "password1"))))
+                .andExpect(status().isOk())
+                .andExpect(cookie().exists("hostely_session"))
+                .andExpect(cookie().httpOnly("hostely_session", true))
+                .andReturn();
+
+        mockMvc.perform(get("/api/v1/auth/me").cookie(login.getResponse().getCookie("hostely_session")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(email));
+    }
+
+    @Test
+    void logoutRevokesBearerToken() throws Exception {
+        String email = AuthSupport.uniqueEmail("logout");
+        String token = AuthSupport.registerAndToken(mockMvc, objectMapper, email, Role.HOSTELER);
+
+        mockMvc.perform(post("/api/v1/auth/logout").header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void pendingUserCannotLogin() throws Exception {
+        String email = AuthSupport.uniqueEmail("pending");
+        String token = AuthSupport.registerAndToken(mockMvc, objectMapper, email, Role.HOSTELER);
+        User user = userRepository.findByEmailIgnoreCase(email).orElseThrow();
+        user.setStatus(UserStatus.PENDING);
+        userRepository.saveAndFlush(user);
+
+        mockMvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new LoginRequest(email, "password1"))))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("EMAIL_NOT_VERIFIED"));
     }
 }

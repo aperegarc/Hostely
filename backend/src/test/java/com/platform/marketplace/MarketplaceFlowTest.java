@@ -252,7 +252,7 @@ class MarketplaceFlowTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.contact.email").value("contacto@barria.example"))
                 .andExpect(jsonPath("$.mail.sentTo").value("contacto@barria.example"))
                 .andExpect(jsonPath("$.mail.localCapture").value(true));
-        verify(mailSender).send(any(MimeMessage.class));
+        verify(mailSender, org.mockito.Mockito.atLeastOnce()).send(any(MimeMessage.class));
 
         mockMvc.perform(get("/api/v1/credits/transactions")
                         .header("Authorization", "Bearer " + distributorToken))

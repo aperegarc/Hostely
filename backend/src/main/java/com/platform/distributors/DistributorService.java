@@ -15,6 +15,7 @@ import com.platform.matching.MatchingService;
 import com.platform.users.Role;
 import com.platform.users.User;
 import com.platform.users.UserRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +35,7 @@ public class DistributorService {
     private final CoverageAreaRepository coverageAreaRepository;
     private final MatchingService matchingService;
     private final AnalyticsService analyticsService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public DistributorService(
             DistributorRepository distributorRepository,
@@ -42,7 +44,8 @@ public class DistributorService {
             EstablishmentTypeRepository establishmentTypeRepository,
             CoverageAreaRepository coverageAreaRepository,
             MatchingService matchingService,
-            AnalyticsService analyticsService
+            AnalyticsService analyticsService,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.distributorRepository = distributorRepository;
         this.userRepository = userRepository;
@@ -51,6 +54,7 @@ public class DistributorService {
         this.coverageAreaRepository = coverageAreaRepository;
         this.matchingService = matchingService;
         this.analyticsService = analyticsService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -79,6 +83,7 @@ public class DistributorService {
         if (distributor.getId() == null) {
             distributor.setUser(user);
             created = true;
+            distributor.setStatus(DistributorStatus.ACTIVE);
         }
         distributor.setCompanyName(request.companyName().trim());
         distributor.setTaxId(blankToNull(request.taxId()));
@@ -93,7 +98,6 @@ public class DistributorService {
         if (request.catalogPdfPublic() != null) {
             distributor.setCatalogPdfPublic(request.catalogPdfPublic());
         }
-        distributor.setStatus(DistributorStatus.ACTIVE);
         distributor.getCategories().clear();
         distributor.getCategories().addAll(new HashSet<>(categories));
         distributor.getEstablishmentTypes().clear();
@@ -102,6 +106,7 @@ public class DistributorService {
         distributorRepository.save(distributor);
         if (created) {
             analyticsService.record(AnalyticsEventType.BUSINESS_CREATED, userId, distributor.getId());
+            eventPublisher.publishEvent(new DistributorCreatedEvent(distributor));
         }
         matchingService.recomputeForDistributor(distributor.getId());
         return DistributorResponse.from(distributor);

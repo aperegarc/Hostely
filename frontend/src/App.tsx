@@ -4,7 +4,7 @@ import { useAuth } from "./auth/AuthContext";
 import { AppShell } from "./components/AppShell";
 import { ProfileGate } from "./components/ProfileGate";
 import { ProtectedRoute } from "./components/ProtectedRoute";
-import { AdminCreditsPage, AdminMatchesPage, AdminNeedsPage, AdminUsersPage } from "./pages/AdminPages";
+import { AdminCreditsPage, AdminFunnelPage, AdminMatchesPage, AdminNeedsPage, AdminUsersPage } from "./pages/AdminPages";
 import { AdminReportsPage } from "./pages/AdminReportsPage";
 import { AdsPage } from "./pages/AdsPage";
 import { CoveragePage } from "./pages/CoveragePage";
@@ -22,6 +22,9 @@ import { OpportunitiesPage } from "./pages/OpportunitiesPage";
 import { OpportunityDetailPage } from "./pages/OpportunityDetailPage";
 import { PresentationPage } from "./pages/PresentationPage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
+import { ResetPasswordPage } from "./pages/ResetPasswordPage";
+import { VerifyEmailPage } from "./pages/VerifyEmailPage";
 
 function ProfilePage() {
   const { user } = useAuth();
@@ -30,7 +33,8 @@ function ProfilePage() {
 }
 
 function GuestOnly({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
+  if (!ready) return null;
   if (user) return <Navigate to="/app/dashboard" replace />;
   return children;
 }
@@ -42,6 +46,9 @@ export function App() {
       <Route path="/presentacion" element={<Navigate to="/" replace />} />
       <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
       <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
+      <Route path="/verify" element={<GuestOnly><VerifyEmailPage /></GuestOnly>} />
+      <Route path="/forgot" element={<GuestOnly><ForgotPasswordPage /></GuestOnly>} />
+      <Route path="/reset" element={<GuestOnly><ResetPasswordPage /></GuestOnly>} />
       <Route path="/legal/:slug" element={<LegalPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/app" element={<AppShell />}>
@@ -67,6 +74,7 @@ export function App() {
               <Route path="admin/needs" element={<AdminNeedsPage />} />
               <Route path="admin/matches" element={<AdminMatchesPage />} />
               <Route path="admin/credits" element={<AdminCreditsPage />} />
+              <Route path="admin/funnel" element={<AdminFunnelPage />} />
             </Route>
           </Route>
         </Route>

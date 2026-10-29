@@ -14,6 +14,9 @@ public class AppProperties {
     private final Uploads uploads = new Uploads();
     private final Mail mail = new Mail();
     private final Security security = new Security();
+    private final Geo geo = new Geo();
+    private final Stripe stripe = new Stripe();
+    private final Leads leads = new Leads();
 
     public String getDisplayName() {
         return displayName;
@@ -55,9 +58,21 @@ public class AppProperties {
         return security;
     }
 
+    public Geo getGeo() {
+        return geo;
+    }
+
+    public Stripe getStripe() {
+        return stripe;
+    }
+
+    public Leads getLeads() {
+        return leads;
+    }
+
     public static class Jwt {
         private String secret;
-        private long expirationMs = 86_400_000L;
+        private long expirationMs = 7_200_000L;
 
         public String getSecret() {
             return secret;
@@ -78,6 +93,10 @@ public class AppProperties {
 
     public static class Credits {
         private int unlockCost = 1;
+        /**
+         * Credits given once when a distributor creates its profile, so the first unlock is free.
+         */
+        private int welcome = 0;
 
         public int getUnlockCost() {
             return unlockCost;
@@ -85,6 +104,30 @@ public class AppProperties {
 
         public void setUnlockCost(int unlockCost) {
             this.unlockCost = unlockCost;
+        }
+
+        public int getWelcome() {
+            return welcome;
+        }
+
+        public void setWelcome(int welcome) {
+            this.welcome = welcome;
+        }
+    }
+
+    public static class Leads {
+        /**
+         * How many distributors a hostelero can be connected with (interest or accepted) while
+         * their needs are active. Keeps each paid lead shared with few competitors.
+         */
+        private int maxConnectionsPerHostelry = 5;
+
+        public int getMaxConnectionsPerHostelry() {
+            return maxConnectionsPerHostelry;
+        }
+
+        public void setMaxConnectionsPerHostelry(int maxConnectionsPerHostelry) {
+            this.maxConnectionsPerHostelry = maxConnectionsPerHostelry;
         }
     }
 
@@ -192,6 +235,10 @@ public class AppProperties {
         private boolean rateLimitEnabled = true;
         private boolean trustForwardedFor = false;
         private boolean openApiEnabled = true;
+        private boolean emailVerificationRequired = true;
+        private boolean cookieSecure = false;
+        private String cookieName = "hostely_session";
+        private String publicUrl = "http://localhost:5173";
 
         public boolean isAllowInsecureDefaults() {
             return allowInsecureDefaults;
@@ -223,6 +270,79 @@ public class AppProperties {
 
         public void setOpenApiEnabled(boolean openApiEnabled) {
             this.openApiEnabled = openApiEnabled;
+        }
+
+        public boolean isEmailVerificationRequired() {
+            return emailVerificationRequired;
+        }
+
+        public void setEmailVerificationRequired(boolean emailVerificationRequired) {
+            this.emailVerificationRequired = emailVerificationRequired;
+        }
+
+        public boolean isCookieSecure() {
+            return cookieSecure;
+        }
+
+        public void setCookieSecure(boolean cookieSecure) {
+            this.cookieSecure = cookieSecure;
+        }
+
+        public String getCookieName() {
+            return cookieName;
+        }
+
+        public void setCookieName(String cookieName) {
+            this.cookieName = cookieName;
+        }
+
+        public String getPublicUrl() {
+            return publicUrl;
+        }
+
+        public void setPublicUrl(String publicUrl) {
+            this.publicUrl = publicUrl;
+        }
+    }
+
+    public static class Geo {
+        /**
+         * When true, hostelry pins and coverage polygons must sit inside Galicia.
+         * Tests turn this off because fixtures use Madrid.
+         */
+        private boolean restrictToLaunchRegion = true;
+
+        public boolean isRestrictToLaunchRegion() {
+            return restrictToLaunchRegion;
+        }
+
+        public void setRestrictToLaunchRegion(boolean restrictToLaunchRegion) {
+            this.restrictToLaunchRegion = restrictToLaunchRegion;
+        }
+    }
+
+    public static class Stripe {
+        private String secretKey = "";
+        private String webhookSecret = "";
+
+        public String getSecretKey() {
+            return secretKey;
+        }
+
+        public void setSecretKey(String secretKey) {
+            this.secretKey = secretKey;
+        }
+
+        public String getWebhookSecret() {
+            return webhookSecret;
+        }
+
+        public void setWebhookSecret(String webhookSecret) {
+            this.webhookSecret = webhookSecret;
+        }
+
+        public boolean isConfigured() {
+            return secretKey != null && !secretKey.isBlank();
         }
     }
 }

@@ -2,7 +2,7 @@
 
 Este documento es la fuente de verdad del producto. El nombre comercial actual es provisional (`app.display-name`) y **no** forma parte del dominio, las tablas ni las URLs.
 
-Última revisión: vitrina de 7 días; el hostelero ve la oferta, no el contacto; conexiones gratis mientras está activa.
+Última revisión: cualificación de necesidades, tope de proveedores por hostelero, créditos de bienvenida y resultado del trato.
 
 ---
 
@@ -29,7 +29,7 @@ Propuesta psicológica:
 
 - Hostelero: gratuito. Genera demanda.
 - Distribuidor: cuenta gratuita. Paga al desbloquear un contacto.
-- En el MVP la “compra” de créditos la simula un **admin grant**. Stripe queda fuera.
+- Los créditos se compran con **Stripe Checkout** (packs Starter / Growth / Business). En local, si no hay `STRIPE_SECRET_KEY`, sigue valiendo el **admin grant**.
 
 ---
 
@@ -191,12 +191,25 @@ No hay chat ni texto libre largo: `details` es opcional, máximo 500 caracteres.
 
 ---
 
+## 9d. Calidad del lead
+
+Un distribuidor solo vuelve a comprar créditos si los leads convierten. Por eso:
+
+- **Cualificación de la necesidad** (opcional para el hostelero): urgencia (`NOW`, `THIS_MONTH`, `EXPLORING`), compra mensual aproximada (`UNDER_300` … `OVER_3000`) y motivo del cambio (`NEW_OPENING`, `PRICE`, `SERVICE`, `MORE_OPTIONS`, `OTHER`). El distribuidor lo ve **antes** de gastar créditos. No es PII.
+- **Tope de proveedores** (`LEADS_MAX_CONNECTIONS`, default 5): un hostelero no puede estar en contacto (interés o conexión aceptada) con más de N distribuidores a la vez mientras tenga necesidades activas. Al llegar al tope recibe `INTEREST_LIMIT_REACHED`; cerrar una necesidad cubierta libera hueco.
+- **Competencia visible**: cada oportunidad incluye `otherProviders` (cuántos distribuidores más tienen ese contacto ahora). Promesa al distribuidor: nunca es una subasta masiva.
+- **Resultado del trato**: tras aceptar, el distribuidor marca `WON` / `LOST` (`POST /distributor/opportunities/{id}/outcome`). Solo lo ve él. El embudo admin muestra clientes ganados y tasa de cierre (ganados / unlocks): es el dato de ROI para vender y para fijar precio por crédito.
+
+---
+
 ## 10. Créditos
 
 - Ledger append-only (`credit_transactions`).
 - `wallets.balance` es caché con bloqueo optimista.
+- **Créditos de bienvenida** (`CREDITS_WELCOME`, default 3): se regalan una vez al crear el perfil de distribuidor (`GRANT`, “Créditos de bienvenida”) para que el primer unlock no pida tarjeta.
 - Coste de unlock: **1 crédito = 1 cliente**. Configurable (`CREDITS_UNLOCK_COST`, default 1).
-- Packs existen como catálogo (Starter/Growth/Business) para vender más barato por volumen; la compra real (Stripe) **no** está en el MVP.
+- Packs Starter (10 / 29 €), Growth (50 / 99 €) y Business (100 / 199 €). Compra con Stripe Checkout (`POST /credits/checkout`); el webhook `checkout.session.completed` anota `PURCHASE` con idempotencia por `stripe_session_id`.
+- Admin puede otorgar créditos (`POST /api/v1/admin/credits/grant`) para demos y compensaciones.
 - Un segundo producto, **vitrina destacada**, usa el mismo monedero pero **otro coste** (`ADS_CREDIT_COST`, default 10) y dura **7 días** (`ADS_DURATION_DAYS`). Tipo de transacción `PROMO`.
 - El hostelero ve la **oferta** (titular, texto, foto, nombre comercial) en su inicio si está en una zona activa. **No ve teléfono ni email** hasta la conexión; el contacto sigue el flujo de siempre (“Me interesa” → el distribuidor acepta).
 - Mientras la vitrina está viva, aceptar esas solicitudes **no cobra** el crédito de unlock (el 10 ya cubre esa semana). Al pausar o caducar, el unlock vuelve a costar 1. Pausar no devuelve los 10.
@@ -211,6 +224,7 @@ No hay chat ni texto libre largo: `details` es opcional, máximo 500 caracteres.
 - El **distribuidor** define dónde opera (polígonos). El hostelero no invita ni excluye distribuidores.
 - Múltiples zonas por distribuidor: crear, editar, eliminar, activar/desactivar.
 - Validación: polígono simple y cerrado (JTS), área mín. 0,5 km², área máx. 35.000 km², aviso si > 5.000 km².
+- Lanzamiento: pines de hostelero y polígonos deben caer en **Galicia** (`app.geo.restrict-to-launch-region`, default true; apagado en tests).
 - Solapes: permitidos, con aviso. No bloquean el guardado.
 
 ---
@@ -253,13 +267,21 @@ Eventos mínimos a persistir:
 - `HOSTELRY_REPORT_REJECTED`
 - `PROMOTION_PUBLISHED`
 
+- `CREDITS_PURCHASED`
+- `DISTRIBUTOR_INVITED`
+- `INTEREST_REMINDED`
+- `DEAL_WON` / `DEAL_LOST`
+- `INTEREST_LIMIT_REACHED`
+
 KPI principal del lanzamiento: **¿los distribuidores pagan (o piden créditos) por desbloquear?**
+
+El admin ve el embudo en `GET /api/v1/admin/funnel`.
 
 ---
 
 ## 15. Fuera del MVP
 
-Chat, pedidos, facturación, logística, Stripe, suscripciones, IA, app nativa, opiniones/reviews con texto, CRM, microservicios, Kafka, Kubernetes, landing/branding definitivos, directorio público SEO.
+Chat, pedidos, facturación ERP, logística, suscripciones, IA, app nativa, opiniones/reviews con texto, CRM, microservicios, Kafka, Kubernetes, landing/branding definitivos, directorio público SEO, expansión fuera de Galicia.
 
 ---
 

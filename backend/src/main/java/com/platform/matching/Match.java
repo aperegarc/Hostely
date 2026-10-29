@@ -69,6 +69,16 @@ public class Match {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "interest_reminder_sent_at")
+    private Instant interestReminderSentAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 16)
+    private DealOutcome outcome;
+
+    @Column(name = "outcome_at")
+    private Instant outcomeAt;
+
     @PrePersist
     void onCreate() {
         Instant now = Instant.now();
@@ -122,7 +132,7 @@ public class Match {
     }
 
     public boolean hasActiveNeed() {
-        return matchedNeeds.stream().anyMatch(item -> item.getNeed().getStatus() == NeedStatus.ACTIVE);
+        return matchedNeeds.stream().anyMatch(item -> item.getNeed().isEffectivelyActive());
     }
 
     public MatchStatus getStatus() {
@@ -151,5 +161,26 @@ public class Match {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public Instant getInterestReminderSentAt() {
+        return interestReminderSentAt;
+    }
+
+    public void setInterestReminderSentAt(Instant interestReminderSentAt) {
+        this.interestReminderSentAt = interestReminderSentAt;
+    }
+
+    public DealOutcome getOutcome() {
+        return outcome;
+    }
+
+    public Instant getOutcomeAt() {
+        return outcomeAt;
+    }
+
+    public void recordOutcome(DealOutcome outcome) {
+        this.outcome = outcome;
+        this.outcomeAt = outcome == null ? null : Instant.now();
     }
 }

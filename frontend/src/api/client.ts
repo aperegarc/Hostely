@@ -13,8 +13,10 @@ export class ApiError extends Error {
   }
 }
 
-function token(): string | null {
-  return localStorage.getItem("token");
+let unauthorizedHandler: (() => void) | null = null;
+
+export function onUnauthorized(handler: (() => void) | null) {
+  unauthorizedHandler = handler;
 }
 
 function authHeaders(init: RequestInit = {}): Headers {
@@ -23,15 +25,26 @@ function authHeaders(init: RequestInit = {}): Headers {
   if (!headers.has("Content-Type") && init.body && !isFormData) {
     headers.set("Content-Type", "application/json");
   }
-  const current = token();
-  if (current) {
-    headers.set("Authorization", `Bearer ${current}`);
-  }
   return headers;
 }
 
+function shouldLogoutOn401(path: string) {
+  return path !== "/auth/me"
+    && path !== "/auth/login"
+    && path !== "/auth/register"
+    && path !== "/auth/logout"
+    && path !== "/auth/verify-email"
+    && path !== "/auth/forgot-password"
+    && path !== "/auth/reset-password"
+    && path !== "/auth/resend-verification";
+}
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${BASE_URL}${path}`, { ...init, headers: authHeaders(init) });
+  const response = await fetch(`${BASE_URL}${path}`, {
+    ...init,
+    credentials: "include",
+    headers: authHeaders(init),
+  });
   if (response.status === 204) {
     return undefined as T;
   }
@@ -45,13 +58,16 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
   }
   if (!response.ok) {
+    if (response.status === 401 && shouldLogoutOn401(path)) {
+      unauthorizedHandler?.();
+    }
     throw new ApiError(response.status, data as ApiErrorBody | undefined);
   }
   return data as T;
 }
 
 export async function apiBlob(path: string): Promise<Blob> {
-  const response = await fetch(`${BASE_URL}${path}`, { headers: authHeaders() });
+  const response = await fetch(`${BASE_URL}${path}`, { credentials: "include", headers: authHeaders() });
   if (!response.ok) {
     const text = await response.text();
     let body: ApiErrorBody | undefined;
@@ -59,6 +75,9 @@ export async function apiBlob(path: string): Promise<Blob> {
       body = text ? JSON.parse(text) : undefined;
     } catch {
       body = undefined;
+    }
+    if (response.status === 401 && shouldLogoutOn401(path)) {
+      unauthorizedHandler?.();
     }
     throw new ApiError(response.status, body);
   }
@@ -73,11 +92,20 @@ export function errorMessage(err: unknown, fallback: string): string {
   if (err.status === 429 || err.body?.code === "RATE_LIMITED") {
     return "Hay demasiadas peticiones seguidas. Espera un minuto e inténtalo de nuevo.";
   }
+  if (err.body?.code === "EMAIL_NOT_VERIFIED") {
+    return "Confirma tu correo antes de entrar. Revisa Mailpit o la bandeja de entrada.";
+  }
   if (err.body?.code === "HOSTELERO_NOT_INTERESTED") {
     return "El hostelero aún no ha mostrado interés. No gastes créditos en un contacto frío.";
   }
+  if (err.body?.code === "INTEREST_LIMIT_REACHED") {
+    return "Ya estás en contacto con el máximo de proveedores. Cierra una necesidad cubierta para pedir más.";
+  }
   if (err.body?.code === "INSUFFICIENT_CREDITS") {
     return "No tienes créditos suficientes para aceptar esta conexión.";
+  }
+  if (err.body?.code === "DISTRIBUTOR_SUSPENDED" || err.body?.code === "HOSTELRY_SUSPENDED") {
+    return "Esta cuenta está suspendida. No se puede completar la acción.";
   }
   if (err.body?.code === "FILE_TOO_LARGE") {
     return "La imagen no puede superar 5 MB (el catálogo PDF, 10 MB).";
@@ -121,7 +149,63 @@ export function errorMessage(err: unknown, fallback: string): string {
   if (err.body?.code === "AREA_TOO_LARGE") {
     return "La zona es demasiado grande. Reduce el polígono.";
   }
+  if (err.body?.code === "AREA_OUTSIDE_LAUNCH") {
+    return "En este lanzamiento el local y las zonas tienen que estar en Galicia (Vigo–Pontevedra).";
+  }
+  if (err.body?.code === "STRIPE_NOT_CONFIGURED") {
+    return "El pago con tarjeta no está configurado en este entorno. En local pide créditos a un administrador.";
+  }
+  if (err.body?.code === "STRIPE_ERROR") {
+    return "Stripe no pudo abrir el pago. Inténtalo de nuevo o pide créditos a un administrador.";
+  }
+  if (err.body?.code === "CHECKOUT_UNAVAILABLE") {
+    return "Este pack no se puede comprar ahora mismo.";
+  }
+  if (err.body?.code === "VALIDATION_ERROR") {
+    return formatValidation(err.body?.details) || "Revisa los datos del formulario. Hay algún campo obligatorio o con un formato que el servidor no acepta.";
+  }
   return err.message || fallback;
+}
+
+function formatValidation(details?: string[]): string {
+  if (!details?.length) {
+    return "";
+  }
+  return details.map(translateValidationDetail).join(" ");
+}
+
+function translateValidationDetail(detail: string): string {
+  const colon = detail.indexOf(": ");
+  const field = colon === -1 ? "" : detail.slice(0, colon);
+  const msg = colon === -1 ? detail : detail.slice(colon + 2);
+  const labels: Record<string, string> = {
+    email: "Email",
+    phone: "Teléfono",
+    tradeName: "Nombre comercial",
+    companyName: "Empresa",
+    contactName: "Persona de contacto",
+    city: "Ciudad",
+    province: "Provincia",
+    address: "Dirección",
+    establishmentTypeId: "Tipo de establecimiento",
+    categoryIds: "Categorías",
+    establishmentTypeIds: "Tipos de establecimiento",
+    latitude: "Ubicación",
+    longitude: "Ubicación",
+    bio: "Bio",
+    commercialDescription: "Descripción comercial",
+  };
+  const label = labels[field] ?? field;
+  if (/well-formed email|email address/i.test(msg)) {
+    return `${label}: usa un correo del tipo nombre@dominio.com.`;
+  }
+  if (/must not be blank|must not be empty|must not be null|is required/i.test(msg)) {
+    return `${label}: este campo es obligatorio.`;
+  }
+  if (/size must be between|length/i.test(msg)) {
+    return `${label}: el texto es demasiado largo.`;
+  }
+  return label ? `${label}: ${msg}` : msg;
 }
 
 export function isNotFound(err: unknown): boolean {

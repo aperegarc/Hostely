@@ -34,9 +34,12 @@ app:
   display-name: ${APP_DISPLAY_NAME:Hostely}
   jwt:
     secret: ${JWT_SECRET:change-me-to-a-long-random-secret-at-least-256-bits}
-    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+    expiration-ms: ${JWT_EXPIRATION_MS:7200000}
   credits:
     unlock-cost: ${CREDITS_UNLOCK_COST:1}
+    welcome: ${CREDITS_WELCOME:3}
+  leads:
+    max-connections-per-hostelry: ${LEADS_MAX_CONNECTIONS:5}
   ads:
     credit-cost: ${ADS_CREDIT_COST:10}
     duration-days: ${ADS_DURATION_DAYS:7}
@@ -56,6 +59,15 @@ app:
     rate-limit-enabled: ${RATE_LIMIT_ENABLED:true}
     trust-forwarded-for: ${TRUST_FORWARDED_FOR:false}
     open-api-enabled: ${SPRINGDOC_ENABLED:true}
+    email-verification-required: ${EMAIL_VERIFICATION_REQUIRED:true}
+    cookie-secure: ${COOKIE_SECURE:false}
+    cookie-name: ${AUTH_COOKIE_NAME:hostely_session}
+    public-url: ${APP_PUBLIC_URL:http://localhost:5173}
+  geo:
+    restrict-to-launch-region: ${GEO_RESTRICT:true}
+  stripe:
+    secret-key: ${STRIPE_SECRET_KEY:}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
 
 management:
   endpoints:

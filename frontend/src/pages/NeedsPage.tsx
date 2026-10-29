@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { api, ApiError } from "../api/client";
-import type { CatalogItem, NeedResponse } from "../api/types";
+import { api, ApiError, errorMessage } from "../api/client";
+import type { CatalogItem, MonthlySpend, NeedResponse, NeedUrgency, SwitchReason } from "../api/types";
+import { NeedQualifiers } from "../components/NeedQualifiers";
 import {
   Badge,
   Card,
@@ -12,13 +13,64 @@ import {
   PrimaryButton,
   inputClass,
 } from "../components/ui";
-import { needStatusLabel } from "../lib/labels";
+import {
+  SPEND_OPTIONS,
+  SWITCH_REASON_OPTIONS,
+  URGENCY_OPTIONS,
+  needStatusLabel,
+} from "../lib/labels";
+
+function ChoiceChips<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: T; label: string }[];
+  value: T | null;
+  onChange: (value: T | null) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={selected}
+            className={`rounded-full border px-3 py-1 text-xs font-medium ${
+              selected
+                ? "border-primary bg-primary text-white"
+                : "border-line bg-surface-container text-ink hover:bg-surface-low"
+            }`}
+            onClick={() => onChange(selected ? null : option.value)}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const TEMPLATES: { code: string; title: string }[] = [
+  { code: "BEBIDAS", title: "Busco proveedor de bebidas" },
+  { code: "CAFES_INFUSIONES", title: "Café e infusiones para barra" },
+  { code: "FRESCOS", title: "Pescado y marisco fresco" },
+  { code: "CONGELADOS", title: "Congelados para cocina" },
+  { code: "ALIMENTACION", title: "Alimentación seca y conservas" },
+  { code: "LIMPIEZA", title: "Limpieza e higiene" },
+];
 
 export function NeedsPage() {
   const [needs, setNeeds] = useState<NeedResponse[]>([]);
   const [categories, setCategories] = useState<CatalogItem[]>([]);
   const [categoryId, setCategoryId] = useState("");
   const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [urgency, setUrgency] = useState<NeedUrgency | null>(null);
+  const [monthlySpend, setMonthlySpend] = useState<MonthlySpend | null>(null);
+  const [switchReason, setSwitchReason] = useState<SwitchReason | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function load() {
@@ -36,19 +88,31 @@ export function NeedsPage() {
     });
   }, []);
 
+  function applyTemplate(code: string, templateTitle: string) {
+    const match = categories.find((item) => item.code === code);
+    if (match) {
+      setCategoryId(match.id);
+    }
+    setTitle(templateTitle);
+  }
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
     try {
       const created = await api<NeedResponse>("/needs", {
         method: "POST",
-        body: JSON.stringify({ categoryId, title }),
+        body: JSON.stringify({ categoryId, title, description, urgency, monthlySpend, switchReason }),
       });
       await api(`/needs/${created.id}/activate`, { method: "POST" });
       setTitle("");
+      setDescription("");
+      setUrgency(null);
+      setMonthlySpend(null);
+      setSwitchReason(null);
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Crea primero el perfil del negocio");
+      setError(err instanceof ApiError ? errorMessage(err, "Crea primero el perfil del negocio") : "Crea primero el perfil del negocio");
     }
   }
 
@@ -63,6 +127,21 @@ export function NeedsPage() {
         <h2 className="mb-4 font-serif text-xl font-semibold text-ink">Nueva necesidad</h2>
         <Form onSubmit={onSubmit}>
           <ErrorBanner message={error} />
+          <div>
+            <p className="mb-2 text-sm font-semibold text-ink">Empieza con una plantilla</p>
+            <div className="flex flex-wrap gap-2">
+              {TEMPLATES.map((template) => (
+                <button
+                  key={template.code}
+                  type="button"
+                  className="rounded-full border border-line bg-surface-container px-3 py-1 text-xs font-medium text-ink hover:bg-surface-low"
+                  onClick={() => applyTemplate(template.code, template.title)}
+                >
+                  {template.title}
+                </button>
+              ))}
+            </div>
+          </div>
           <Field label="Categoría">
             <select className={inputClass} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
               {categories.map((c) => (
@@ -73,12 +152,35 @@ export function NeedsPage() {
           <Field label="Qué necesitas">
             <input className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Bebidas para terraza" />
           </Field>
+          <div className="space-y-4 rounded-lg border border-line bg-surface-bright p-4">
+            <p className="text-sm text-muted">
+              Opcional, pero los proveedores responden antes a las solicitudes con estos datos. Tu nombre y tu contacto siguen ocultos hasta que se acepte la conexión.
+            </p>
+            <Field label="¿Para cuándo?">
+              <ChoiceChips options={URGENCY_OPTIONS} value={urgency} onChange={setUrgency} />
+            </Field>
+            <Field label="Compra mensual aproximada en esta categoría">
+              <ChoiceChips options={SPEND_OPTIONS} value={monthlySpend} onChange={setMonthlySpend} />
+            </Field>
+            <Field label="¿Por qué buscas proveedor?">
+              <ChoiceChips options={SWITCH_REASON_OPTIONS} value={switchReason} onChange={setSwitchReason} />
+            </Field>
+            <Field label="Detalles (marcas, formatos, frecuencia de reparto…)">
+              <textarea
+                className={`${inputClass} min-h-20`}
+                maxLength={2000}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Barril de 30 L, reparto dos veces por semana"
+              />
+            </Field>
+          </div>
           <PrimaryButton type="submit">Publicar</PrimaryButton>
         </Form>
       </Card>
       {needs.length === 0 ? (
         <EmptyState title="Aún no hay necesidades">
-          Di qué te falta (bebidas, congelados, limpieza…) y te mostramos quién reparte eso en tu zona.
+          Di qué te falta (bebidas, congelados, limpieza…) y te mostramos quién reparte eso en tu zona. Si no aparece nadie, invita a tu proveedor.
         </EmptyState>
       ) : (
           <Card className="overflow-hidden p-0 md:p-0">
@@ -90,6 +192,7 @@ export function NeedsPage() {
                 <div>
                   <p className="text-sm font-semibold text-ink">{need.title || need.category.name}</p>
                   <p className="text-sm text-muted">{need.category.name}</p>
+                  <NeedQualifiers need={need} />
                 </div>
                 <div className="flex items-center gap-3">
                   <Badge tone={need.status === "ACTIVE" ? "ok" : "neutral"}>{needStatusLabel(need.status)}</Badge>

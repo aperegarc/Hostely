@@ -1,0 +1,4 @@
+# Files executed inside Linux containers must keep LF endings on Windows checkouts too.
+*.sh text eol=lf
+deploy/Caddyfile text eol=lf
+backend/mvnw text eol=lf

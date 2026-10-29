@@ -147,7 +147,7 @@ public class IntroductionService {
             );
         });
         if (prepared == null) {
-            throw DomainException.badRequest("Select at least one connected business");
+            throw DomainException.badRequest("Elige al menos un negocio conectado");
         }
 
         List<IntroductionSendResult> results = new ArrayList<>();
@@ -230,7 +230,7 @@ public class IntroductionService {
             group.getMembers().stream().map(Match::getId).forEach(ids::add);
         }
         if (ids.isEmpty()) {
-            throw DomainException.badRequest("Select at least one connected business");
+            throw DomainException.badRequest("Elige al menos un negocio conectado");
         }
         if (ids.size() > MAX_RECIPIENTS) {
             throw DomainException.unprocessable(
@@ -240,7 +240,7 @@ public class IntroductionService {
         }
         List<Match> loaded = matchRepository.findWithHostelryByDistributorAndIdIn(distributor, ids);
         if (loaded.size() != ids.size()) {
-            throw DomainException.badRequest("One or more businesses do not belong to this distributor");
+            throw DomainException.badRequest("Alguno de esos negocios no está conectado contigo");
         }
         List<Match> accepted = loaded.stream()
                 .filter(this::isAccepted)

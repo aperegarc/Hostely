@@ -49,6 +49,7 @@ export function MailPage() {
   const [zoneFilter, setZoneFilter] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [inbox, setInbox] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function load() {
@@ -192,10 +193,10 @@ export function MailPage() {
     if (file && catalogSource === "UPLOAD") data.append("file", file);
     try {
       const result = await api<IntroductionBatch>("/distributor/introductions", { method: "POST", body: data });
-      const inbox = result.mail?.inboxUrl || "http://localhost:8025";
+      setInbox(result.mail?.localCapture ? result.mail.inboxUrl || "http://localhost:8025" : null);
       setNotice(
         result.failed === 0
-          ? `Enviado a ${result.sent} negocio${result.sent === 1 ? "" : "s"}. En local revísalo en Mailpit (${inbox}).`
+          ? `Enviado a ${result.sent} negocio${result.sent === 1 ? "" : "s"}.`
           : `Enviado a ${result.sent}. Fallaron ${result.failed}.`
       );
       await load();
@@ -236,10 +237,15 @@ export function MailPage() {
       <ErrorBanner message={error} />
       {notice && (
         <div className="rounded-xl border border-ok/20 bg-ok-bg p-4 text-sm text-ok">
-          {notice}{" "}
-          <a className="font-semibold underline" href="http://localhost:8025" target="_blank" rel="noreferrer">
-            Abrir Mailpit
-          </a>
+          {notice}
+          {inbox && (
+            <>
+              {" "}
+              <a className="font-semibold underline" href={inbox} target="_blank" rel="noreferrer">
+                Abrir Mailpit (correo local)
+              </a>
+            </>
+          )}
         </div>
       )}
 

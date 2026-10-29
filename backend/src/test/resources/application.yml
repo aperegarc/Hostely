@@ -37,3 +37,8 @@ app:
     allowed-origins: http://localhost:5173
   mail:
     from: Hostely <noreply@hostely.local>
+
+management:
+  health:
+    mail:
+      enabled: false

@@ -34,7 +34,7 @@ public class CatalogStorageService {
 
     public PdfBytes readPdf(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw DomainException.badRequest("A PDF file is required");
+            throw DomainException.badRequest("Sube un PDF");
         }
         if (file.getSize() > MAX_BYTES) {
             throw DomainException.unprocessable("FILE_TOO_LARGE", "Catalog PDF must be 10 MB or smaller");
@@ -48,7 +48,7 @@ public class CatalogStorageService {
         try {
             bytes = file.getBytes();
         } catch (IOException ex) {
-            throw DomainException.badRequest("Could not read uploaded file");
+            throw DomainException.badRequest("No se pudo leer el archivo");
         }
         if (bytes.length < 4 || bytes[0] != '%' || bytes[1] != 'P' || bytes[2] != 'D' || bytes[3] != 'F') {
             throw DomainException.unprocessable("INVALID_FILE", "File is not a valid PDF");
@@ -62,7 +62,7 @@ public class CatalogStorageService {
         try {
             Files.write(root.resolve(key), pdf.bytes());
         } catch (IOException ex) {
-            throw DomainException.badRequest("Could not store catalog PDF");
+            throw DomainException.badRequest("No se pudo guardar el PDF");
         }
         return key;
     }

@@ -119,7 +119,7 @@ public class CreditService {
             throw DomainException.unprocessable("DISTRIBUTOR_SUSPENDED", "This distributor account is suspended");
         }
         if (!match.hasActiveNeed()) {
-            throw DomainException.badRequest("Need is not active");
+            throw DomainException.badRequest("La necesidad no está activa");
         }
         if (match.getStatus() != MatchStatus.INTERESTED) {
             throw DomainException.unprocessable(
@@ -209,7 +209,7 @@ public class CreditService {
     @Transactional
     public WalletResponse grant(UUID adminUserId, UUID distributorId, int amount, String reason, String ip) {
         if (amount <= 0) {
-            throw DomainException.badRequest("Grant amount must be positive");
+            throw DomainException.badRequest("La cantidad tiene que ser mayor que cero");
         }
         Distributor distributor = distributorRepository.findById(distributorId)
                 .orElseThrow(() -> DomainException.notFound("Distributor not found"));

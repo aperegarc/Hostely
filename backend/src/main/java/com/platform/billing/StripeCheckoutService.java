@@ -67,23 +67,12 @@ public class StripeCheckoutService {
                     .putMetadata("distributorId", distributor.getId().toString())
                     .putMetadata("packageId", pack.getId().toString())
                     .putMetadata("credits", Integer.toString(pack.getCredits()))
-                    .addLineItem(
-                            SessionCreateParams.LineItem.builder()
-                                    .setQuantity(1L)
-                                    .setPriceData(
-                                            SessionCreateParams.LineItem.PriceData.builder()
-                                                    .setCurrency("eur")
-                                                    .setUnitAmount((long) pack.getPriceCents())
-                                                    .setProductData(
-                                                            SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                                                                    .setName("Hostely " + pack.getName())
-                                                                    .setDescription(pack.getCredits() + " créditos")
-                                                                    .build()
-                                                    )
-                                                    .build()
-                                    )
-                                    .build()
-                    )
+                    // Spanish B2B invoice: Stripe e-mails a numbered invoice with the buyer's CIF and address.
+                    .setInvoiceCreation(SessionCreateParams.InvoiceCreation.builder().setEnabled(true).build())
+                    .setTaxIdCollection(SessionCreateParams.TaxIdCollection.builder().setEnabled(true).build())
+                    .setBillingAddressCollection(SessionCreateParams.BillingAddressCollection.REQUIRED)
+                    .setLocale(SessionCreateParams.Locale.ES)
+                    .addLineItem(lineItem(pack))
                     .build();
             Session session = client().checkout().sessions().create(params);
             if (session.getUrl() == null || session.getUrl().isBlank()) {
@@ -113,5 +102,27 @@ public class StripeCheckoutService {
             return "http://localhost:5173";
         }
         return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
+    }
+
+    private SessionCreateParams.LineItem lineItem(CreditPackage pack) {
+        SessionCreateParams.LineItem.Builder item = SessionCreateParams.LineItem.builder()
+                .setQuantity(1L)
+                .setPriceData(
+                        SessionCreateParams.LineItem.PriceData.builder()
+                                .setCurrency("eur")
+                                .setUnitAmount((long) pack.getPriceCents())
+                                .setProductData(
+                                        SessionCreateParams.LineItem.PriceData.ProductData.builder()
+                                                .setName("Hostely " + pack.getName())
+                                                .setDescription(pack.getCredits() + " créditos")
+                                                .build()
+                                )
+                                .build()
+                );
+        String taxRateId = appProperties.getStripe().getTaxRateId();
+        if (taxRateId != null && !taxRateId.isBlank()) {
+            item.addTaxRate(taxRateId);
+        }
+        return item.build();
     }
 }

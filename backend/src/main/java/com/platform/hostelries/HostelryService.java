@@ -56,11 +56,11 @@ public class HostelryService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> DomainException.notFound("User not found"));
         if (user.getRole() != Role.HOSTELER) {
-            throw DomainException.forbidden("Only hosteler accounts can manage a hostelry profile");
+            throw DomainException.forbidden("Solo las cuentas de hostelero tienen ficha de local");
         }
         EstablishmentType type = establishmentTypeRepository.findById(request.establishmentTypeId())
                 .filter(EstablishmentType::isActive)
-                .orElseThrow(() -> DomainException.badRequest("Unknown establishment type"));
+                .orElseThrow(() -> DomainException.badRequest("Ese tipo de establecimiento no existe"));
         launchRegion.assertPoint(request.latitude(), request.longitude());
 
         boolean created = false;

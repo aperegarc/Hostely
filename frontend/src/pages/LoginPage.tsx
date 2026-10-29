@@ -20,7 +20,7 @@ export function LoginPage() {
       const user = await login(email, password);
       navigate(user.role === "ADMIN" ? "/app/admin/users" : "/app/dashboard");
     } catch (err) {
-      if (err instanceof ApiError && err.status === 403) {
+      if (err instanceof ApiError && err.status === 403 && !err.body?.code?.startsWith("EMAIL")) {
         setError("Esta cuenta está suspendida.");
       } else {
         setError(errorMessage(err, "No se pudo iniciar sesión"));

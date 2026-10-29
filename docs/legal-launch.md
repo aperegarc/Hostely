@@ -5,13 +5,13 @@ Esto no sustituye a un abogado. Es la lista de trabajo para un lanzamiento comer
 ## Antes de abrir a clientes reales
 
 1. Constituir o identificar al titular (SL, autónomo, etc.) con NIF, domicilio y email de contacto.
-2. Sustituir todos los `[corchetes]` de las páginas legales.
+2. Rellenar los datos del titular (`VITE_LEGAL_*` en `.env.prod`). El build de producción falla si falta alguno, así que no se puede publicar con `[NIF]` a la vista.
 3. Revisar textos con asesoría RGPD + mercantil (LSSI-CE, LOPDGDD, RGPD).
 4. Contratar hosting y correo en la UE o con cláusulas de transferencia (SCC) si el proveedor está fuera.
 5. Contrato de encargo del tratamiento (art. 28 RGPD) con hosting, email, y más adelante Stripe.
 6. Registro interno de actividades de tratamiento (art. 30 RGPD). No hace falta inscribirlo en la AEPD.
 7. Evaluar si hace falta EIPD (evaluación de impacto): perfiles + geolocalización + contacto profesional. Con volumen bajo de Galicia suele no ser obligatoria; documentar la decisión.
-8. Canal de derechos: email de privacidad y procedimiento para exportar o borrar cuenta (hoy: admin suspende; falta un autoservicio).
+8. Canal de derechos: email de privacidad (`VITE_LEGAL_PRIVACY_EMAIL`). Exportar y borrar cuenta ya es autoservicio desde el perfil.
 9. Plazos de conservación: cuentas, créditos, reportes, analítica interna.
 10. Edad mínima 18 y uso profesional (no consumidor). Conviene dejarlo explícito, como ya está en los términos.
 11. Fotos y PDF: el usuario declara que tiene derechos. Conservar esa cláusula.
@@ -30,12 +30,11 @@ Esto no sustituye a un abogado. Es la lista de trabajo para un lanzamiento comer
 - Valoraciones sin texto (evita filtrar nombres).
 - Límites de subida (imágenes 5 MB, PDF 10 MB) y de correo (50 destinatarios/lote + rate limit).
 - Páginas legales enlazadas desde registro y pie (`/legal/aviso`, `/legal/privacidad`, `/legal/terminos`, `/legal/cookies`).
-- Inventario real de almacenamiento: `token` y `user` en localStorage (sesión); `hostely.cookieNotice` para no repetir el aviso. El API no pone cookies HTTP.
+- Inventario real de almacenamiento: cookie de sesión `hostely_session` (HttpOnly, técnica) y `hostely.cookieNotice` en localStorage para no repetir el aviso.
 - Aviso de cookies informativo (técnicas). Google Fonts y teselas de OpenStreetMap son recursos de terceros (pueden ver la IP); no hay Google Analytics ni publicidad.
 
 ## Lo que sigue pendiente para “app publicada”
 
-- Autoservicio de baja y exportación de datos.
 - DPA firmados con proveedores reales.
 - Banner de cookies con opciones aceptar/rechazar si se añade analítica o marketing (hoy solo hay aviso informativo: el almacenamiento es técnico).
 - Condiciones de pago y facturas cuando exista Stripe.

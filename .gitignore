@@ -44,3 +44,8 @@ pgdata/
 
 # Local PDF uploads
 uploads/
+
+# Production secrets and local backups
+.env.prod
+backups/
+tools/market-sim/out/

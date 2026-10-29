@@ -84,13 +84,13 @@ public class PromotionService {
         Distributor distributor = distributorService.requireMine(userId);
         if (promotionRepository.existsByDistributorIdAndStatusAndEndsAtAfter(
                 distributor.getId(), PromotionStatus.ACTIVE, Instant.now())) {
-            throw DomainException.conflict("You already have an active showcase. Pause it or wait until it expires.");
+            throw DomainException.conflict("Ya tienes una vitrina activa. Páusala o espera a que termine.");
         }
         Category category = null;
         if (categoryId != null) {
             category = categoryRepository.findById(categoryId)
                     .filter(Category::isActive)
-                    .orElseThrow(() -> DomainException.badRequest("Unknown category"));
+                    .orElseThrow(() -> DomainException.badRequest("Esa categoría no existe"));
             boolean sells = distributor.getCategories().stream().anyMatch(item -> item.getId().equals(categoryId));
             if (!sells) {
                 throw DomainException.unprocessable("CATEGORY_NOT_IN_CATALOG", "Pick a category from your shop window");
@@ -98,11 +98,11 @@ public class PromotionService {
         }
         String trimmedHeadline = headline == null ? "" : headline.trim();
         if (trimmedHeadline.isBlank() || trimmedHeadline.length() > 80) {
-            throw DomainException.badRequest("Headline is required (max 80 characters)");
+            throw DomainException.badRequest("El titular es obligatorio (máx. 80 caracteres)");
         }
         String trimmedBody = body == null || body.isBlank() ? null : body.trim();
         if (trimmedBody != null && trimmedBody.length() > 280) {
-            throw DomainException.badRequest("Body is too long");
+            throw DomainException.badRequest("El texto es demasiado largo");
         }
 
         int cost = creditService.chargePromotion(distributor, "Vitrina: " + trimmedHeadline);
@@ -158,7 +158,7 @@ public class PromotionService {
         Instant now = Instant.now();
         boolean visible = promotionRepository.findLiveIdsForHostelry(hostelry.getId(), now).contains(promotionId);
         if (!visible) {
-            throw DomainException.forbidden("This showcase is not available in your area");
+            throw DomainException.forbidden("Esta oferta no está disponible en tu zona");
         }
         Promotion promotion = promotionRepository.findById(promotionId)
                 .orElseThrow(() -> DomainException.notFound("Promotion not found"));

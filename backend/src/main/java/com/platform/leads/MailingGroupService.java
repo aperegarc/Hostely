@@ -54,7 +54,7 @@ public class MailingGroupService {
             throw DomainException.unprocessable("TOO_MANY_GROUPS", "You can create at most " + MAX_GROUPS + " mailing groups");
         }
         if (mailingGroupRepository.existsByDistributorAndNameIgnoreCase(distributor, name)) {
-            throw DomainException.conflict("A group with that name already exists");
+            throw DomainException.conflict("Ya tienes un grupo con ese nombre");
         }
         MailingGroup group = new MailingGroup();
         group.setDistributor(distributor);
@@ -68,7 +68,7 @@ public class MailingGroupService {
         MailingGroup group = requireGroup(distributor, groupId);
         String name = request.name().trim();
         if (mailingGroupRepository.existsByDistributorAndNameIgnoreCaseAndIdNot(distributor, name, groupId)) {
-            throw DomainException.conflict("A group with that name already exists");
+            throw DomainException.conflict("Ya tienes un grupo con ese nombre");
         }
         group.setName(name);
         return toResponse(group);
@@ -87,7 +87,7 @@ public class MailingGroupService {
         MailingGroup group = requireGroup(distributor, groupId);
         List<Match> matches = matchRepository.findWithHostelryByDistributorAndIdIn(distributor, request.matchIds());
         if (matches.size() != request.matchIds().stream().distinct().count()) {
-            throw DomainException.badRequest("One or more businesses do not belong to this distributor");
+            throw DomainException.badRequest("Alguno de esos negocios no está conectado contigo");
         }
         for (Match match : matches) {
             if (match.getStatus() != MatchStatus.UNLOCKED && match.getStatus() != MatchStatus.CONTACTED) {

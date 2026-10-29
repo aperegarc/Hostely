@@ -32,7 +32,7 @@ public class ImageStorageService {
 
     public StoredImage store(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw DomainException.badRequest("An image file is required");
+            throw DomainException.badRequest("Sube una imagen");
         }
         if (file.getSize() > MAX_BYTES) {
             throw DomainException.unprocessable("FILE_TOO_LARGE", "Image must be 5 MB or smaller");
@@ -41,14 +41,14 @@ public class ImageStorageService {
         try {
             bytes = file.getBytes();
         } catch (IOException ex) {
-            throw DomainException.badRequest("Could not read uploaded file");
+            throw DomainException.badRequest("No se pudo leer el archivo");
         }
         ImageKind kind = detect(bytes, file.getOriginalFilename(), file.getContentType());
         String key = UUID.randomUUID() + kind.extension;
         try {
             Files.write(root.resolve(key), bytes);
         } catch (IOException ex) {
-            throw DomainException.badRequest("Could not store image");
+            throw DomainException.badRequest("No se pudo guardar la imagen");
         }
         return new StoredImage(key, kind.mediaType);
     }

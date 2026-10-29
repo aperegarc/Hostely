@@ -67,15 +67,15 @@ public class DistributorService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> DomainException.notFound("User not found"));
         if (user.getRole() != Role.DISTRIBUTOR) {
-            throw DomainException.forbidden("Only distributor accounts can manage a distributor profile");
+            throw DomainException.forbidden("Solo las cuentas de distribuidor tienen escaparate");
         }
         List<Category> categories = categoryRepository.findAllById(request.categoryIds());
         if (categories.size() != request.categoryIds().size() || categories.stream().anyMatch(c -> !c.isActive())) {
-            throw DomainException.badRequest("One or more categories are invalid");
+            throw DomainException.badRequest("Alguna categoría no es válida");
         }
         List<EstablishmentType> types = establishmentTypeRepository.findAllById(request.establishmentTypeIds());
         if (types.size() != request.establishmentTypeIds().size() || types.stream().anyMatch(t -> !t.isActive())) {
-            throw DomainException.badRequest("One or more establishment types are invalid");
+            throw DomainException.badRequest("Algún tipo de establecimiento no es válido");
         }
 
         boolean created = false;

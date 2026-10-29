@@ -218,7 +218,9 @@ export function CreditsPage() {
                   </div>
                   <p className="text-sm text-muted">{packBlurb(pack.name)}</p>
                   {packPrice(pack) && (
-                    <p className="mt-2 text-sm font-semibold text-ink">{packPrice(pack)}</p>
+                    <p className="mt-2 text-sm font-semibold text-ink">
+                      {packPrice(pack)} <span className="font-normal text-muted">+ IVA · con factura</span>
+                    </p>
                   )}
                   <div className="mt-3">
                     <PrimaryButton

@@ -20,17 +20,22 @@ import {
   needStatusLabel,
 } from "../lib/labels";
 
+/** Single-choice chip group. Not wrapped in a <label>: that would rename every chip after the group title. */
 function ChoiceChips<T extends string>({
+  label,
   options,
   value,
   onChange,
 }: {
+  label: string;
   options: { value: T; label: string }[];
   value: T | null;
   onChange: (value: T | null) => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <fieldset className="space-y-1 text-sm">
+      <legend className="mb-1 text-sm font-semibold text-ink">{label}</legend>
+      <div className="flex flex-wrap gap-2">
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -49,7 +54,8 @@ function ChoiceChips<T extends string>({
           </button>
         );
       })}
-    </div>
+      </div>
+    </fieldset>
   );
 }
 
@@ -156,15 +162,9 @@ export function NeedsPage() {
             <p className="text-sm text-muted">
               Opcional, pero los proveedores responden antes a las solicitudes con estos datos. Tu nombre y tu contacto siguen ocultos hasta que se acepte la conexión.
             </p>
-            <Field label="¿Para cuándo?">
-              <ChoiceChips options={URGENCY_OPTIONS} value={urgency} onChange={setUrgency} />
-            </Field>
-            <Field label="Compra mensual aproximada en esta categoría">
-              <ChoiceChips options={SPEND_OPTIONS} value={monthlySpend} onChange={setMonthlySpend} />
-            </Field>
-            <Field label="¿Por qué buscas proveedor?">
-              <ChoiceChips options={SWITCH_REASON_OPTIONS} value={switchReason} onChange={setSwitchReason} />
-            </Field>
+            <ChoiceChips label="¿Para cuándo?" options={URGENCY_OPTIONS} value={urgency} onChange={setUrgency} />
+            <ChoiceChips label="Compra mensual aproximada en esta categoría" options={SPEND_OPTIONS} value={monthlySpend} onChange={setMonthlySpend} />
+            <ChoiceChips label="¿Por qué buscas proveedor?" options={SWITCH_REASON_OPTIONS} value={switchReason} onChange={setSwitchReason} />
             <Field label="Detalles (marcas, formatos, frecuencia de reparto…)">
               <textarea
                 className={`${inputClass} min-h-20`}

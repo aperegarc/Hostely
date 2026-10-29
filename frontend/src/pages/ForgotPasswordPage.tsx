@@ -18,7 +18,7 @@ export function ForgotPasswordPage() {
         method: "POST",
         body: JSON.stringify({ email }),
       });
-      setInfo("Si esa cuenta existe, te hemos enviado un enlace para elegir una contraseña nueva. Revisa Mailpit en local.");
+      setInfo("Si esa cuenta existe, te hemos enviado un enlace para elegir una contraseña nueva. Revisa también la carpeta de spam.");
     } catch (err) {
       setError(errorMessage(err, "No se pudo enviar el correo."));
     }

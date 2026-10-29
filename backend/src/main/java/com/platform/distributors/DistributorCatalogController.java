@@ -96,7 +96,7 @@ public class DistributorCatalogController {
         boolean allowed = user.getRole() == Role.ADMIN
                 || opportunityService.canViewCatalog(userId, distributor);
         if (!allowed) {
-            throw DomainException.forbidden("Catalog is private until a connection is accepted");
+            throw DomainException.forbidden("El catálogo es privado hasta que se acepta la conexión");
         }
         Resource resource = catalogStorageService.load(distributor.getCatalogPdfStorageKey());
         String filename = distributor.getCatalogPdfOriginalName() == null

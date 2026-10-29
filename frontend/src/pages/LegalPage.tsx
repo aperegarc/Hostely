@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { BrandMark } from "../components/BrandMark";
 import { Icon } from "../components/Icon";
+import { LEGAL_OWNER } from "../legal/owner";
 import { COOKIE_NOTICE_KEY } from "../legal/storage";
 
 type LegalSlug = "aviso" | "privacidad" | "terminos" | "cookies";
@@ -14,7 +15,7 @@ const nav: { slug: LegalSlug; label: string }[] = [
   { slug: "cookies", label: "Política de cookies" },
 ];
 
-const UPDATED = "28 de agosto de 2026";
+const UPDATED = "29 de octubre de 2026";
 
 export function LegalPage() {
   const { slug } = useParams();
@@ -127,13 +128,12 @@ function AvisoDoc() {
     <div>
       <Title>Aviso legal</Title>
       <P>
-        Este texto es una plantilla operativa de Hostely, no un dictamen jurídico. Antes de un lanzamiento comercial hay
-        que sustituir los datos entre corchetes y revisarlo con un abogado en España.
+        Este aviso identifica a quien presta el servicio Hostely, conforme al artículo 10 de la Ley 34/2002 (LSSI-CE).
       </P>
       <H>1. Titularidad del servicio</H>
       <P>
-        Titular: [Razón social]. NIF/CIF: [NIF]. Domicilio: [dirección completa, Galicia, España]. Email: [email de
-        contacto].
+        Titular: {LEGAL_OWNER.name}. NIF/CIF: {LEGAL_OWNER.taxId}. Domicilio: {LEGAL_OWNER.address}. Email:{" "}
+        {LEGAL_OWNER.email}.
       </P>
       <P>
         Hostely es un marketplace B2B que pone en contacto a negocios de hostelería con distribuidores en Galicia. No
@@ -142,8 +142,7 @@ function AvisoDoc() {
       </P>
       <H>2. Contacto</H>
       <P>
-        Para ejercer derechos o notificar incidencias: [email de contacto]. En local, el correo de prueba se captura en
-        Mailpit y no sale a Internet.
+        Para ejercer derechos o notificar incidencias: {LEGAL_OWNER.email}.
       </P>
     </div>
   );
@@ -158,7 +157,9 @@ function PrivacidadDoc() {
         política describe qué datos usamos, con qué base y cómo puedes ejercer tus derechos.
       </P>
       <H>1. Responsable del tratamiento</H>
-      <P>Responsable: [Razón social], [NIF], [domicilio], [email de privacidad].</P>
+      <P>
+        Responsable: {LEGAL_OWNER.name}, {LEGAL_OWNER.taxId}, {LEGAL_OWNER.address}, {LEGAL_OWNER.privacyEmail}.
+      </P>
       <H>2. Datos que tratamos</H>
       <Ul
         items={[
@@ -210,13 +211,13 @@ function PrivacidadDoc() {
         reclamaciones. Las fotos y PDF se borran si el usuario los elimina o si se suprime la cuenta.
       </P>
       <P>
-        Encargados previstos al publicar: alojamiento [proveedor UE], correo transaccional [proveedor], pagos [Stripe u
-        otro, cuando exista]. Habrá contrato de encargo (art. 28 RGPD) con cada uno.
+        Encargados del tratamiento: alojamiento {LEGAL_OWNER.hosting}, correo transaccional {LEGAL_OWNER.mailProvider},
+        pagos {LEGAL_OWNER.payments}. Con cada uno hay contrato de encargo (art. 28 RGPD).
       </P>
       <H>6. Derechos</H>
       <P>
-        Acceso, rectificación, supresión, oposición, limitación y portabilidad. En esta fase se atienden escribiendo a
-        [email de privacidad]; un administrador puede suspender la cuenta. Reclamación: Agencia Española de Protección
+        Acceso, rectificación, supresión, oposición, limitación y portabilidad. Puedes descargar tus datos y borrar tu
+        cuenta desde tu perfil, o escribir a {LEGAL_OWNER.privacyEmail}. Reclamación: Agencia Española de Protección
         de Datos (aepd.es). No está dirigido a menores de 18 años.
       </P>
     </div>
@@ -267,7 +268,7 @@ function TerminosDoc() {
       <H>5. Disponibilidad y fuero</H>
       <P>
         La plataforma se ofrece “tal cual” en esta fase de validación. La disponibilidad no está garantizada. El nombre
-        comercial Hostely es provisional. Ley aplicable: España. Fuero: [ciudad], salvo norma imperativa.
+        comercial Hostely es provisional. Ley aplicable: España. Fuero: {LEGAL_OWNER.city}, salvo norma imperativa.
       </P>
     </div>
   );
@@ -312,8 +313,8 @@ function CookiesDoc() {
         <div className="flex items-start gap-3">
           <Icon name="info" className="mt-0.5 text-muted" />
           <p className="text-sm text-muted">
-            El backend no envía cookies HTTP (no hay cookie de sesión, ni de tracking). Si desactivas el almacenamiento
-            del sitio, tendrás que volver a iniciar sesión.
+            Solo usamos la cookie de sesión y una clave técnica en el navegador. No hay cookies de analítica, publicidad
+            ni seguimiento. Si borras los datos del sitio, tendrás que volver a iniciar sesión.
           </p>
         </div>
       </div>

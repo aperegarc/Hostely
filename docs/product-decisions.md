@@ -208,7 +208,7 @@ Un distribuidor solo vuelve a comprar créditos si los leads convierten. Por eso
 - `wallets.balance` es caché con bloqueo optimista.
 - **Créditos de bienvenida** (`CREDITS_WELCOME`, default 3): se regalan una vez al crear el perfil de distribuidor (`GRANT`, “Créditos de bienvenida”) para que el primer unlock no pida tarjeta.
 - Coste de unlock: **1 crédito = 1 cliente**. Configurable (`CREDITS_UNLOCK_COST`, default 1).
-- Packs Starter (10 / 29 €), Growth (50 / 99 €) y Business (100 / 199 €). Compra con Stripe Checkout (`POST /credits/checkout`); el webhook `checkout.session.completed` anota `PURCHASE` con idempotencia por `stripe_session_id`.
+- Packs Starter (10 / 29 €, 2,90 €/crédito), Growth (50 / 99 €, 1,98 €) y Business (100 / 179 €, 1,79 €). Cuanto más grande el pack, más barato el crédito. Precios **sin IVA**: Stripe añade el 21 % (`STRIPE_TAX_RATE_ID`), pide el CIF y envía factura. Compra con Stripe Checkout (`POST /credits/checkout`); el webhook `checkout.session.completed` anota `PURCHASE` con idempotencia por `stripe_session_id`.
 - Admin puede otorgar créditos (`POST /api/v1/admin/credits/grant`) para demos y compensaciones.
 - Un segundo producto, **vitrina destacada**, usa el mismo monedero pero **otro coste** (`ADS_CREDIT_COST`, default 10) y dura **7 días** (`ADS_DURATION_DAYS`). Tipo de transacción `PROMO`.
 - El hostelero ve la **oferta** (titular, texto, foto, nombre comercial) en su inicio si está en una zona activa. **No ve teléfono ni email** hasta la conexión; el contacto sigue el flujo de siempre (“Me interesa” → el distribuidor acepta).

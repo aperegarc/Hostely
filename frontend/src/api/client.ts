@@ -87,13 +87,13 @@ export async function apiBlob(path: string): Promise<Blob> {
 export function errorMessage(err: unknown, fallback: string): string {
   if (!(err instanceof ApiError)) return fallback;
   if (err.status === 404) {
-    return "Esta función no está activa en el servidor. Reinicia el backend y vuelve a intentar.";
+    return "No encontramos lo que buscas. Puede que ya no exista.";
   }
   if (err.status === 429 || err.body?.code === "RATE_LIMITED") {
     return "Hay demasiadas peticiones seguidas. Espera un minuto e inténtalo de nuevo.";
   }
   if (err.body?.code === "EMAIL_NOT_VERIFIED") {
-    return "Confirma tu correo antes de entrar. Revisa Mailpit o la bandeja de entrada.";
+    return "Confirma tu correo antes de entrar. Revisa tu bandeja de entrada y la carpeta de spam.";
   }
   if (err.body?.code === "HOSTELERO_NOT_INTERESTED") {
     return "El hostelero aún no ha mostrado interés. No gastes créditos en un contacto frío.";
@@ -117,7 +117,7 @@ export function errorMessage(err: unknown, fallback: string): string {
     return "Puedes subir hasta 6 fotos en la galería.";
   }
   if (err.body?.code === "MAIL_SEND_FAILED") {
-    return "No se pudo enviar el correo. Comprueba que Mailpit esté en marcha (puerto 1025).";
+    return "No se pudo enviar el correo. Inténtalo de nuevo en unos minutos.";
   }
   if (err.body?.code === "CATEGORY_NOT_IN_CATALOG") {
     return "Esa zona solo puede repartir categorías que ya hayas marcado en Escaparate.";
@@ -153,7 +153,7 @@ export function errorMessage(err: unknown, fallback: string): string {
     return "En este lanzamiento el local y las zonas tienen que estar en Galicia (Vigo–Pontevedra).";
   }
   if (err.body?.code === "STRIPE_NOT_CONFIGURED") {
-    return "El pago con tarjeta no está configurado en este entorno. En local pide créditos a un administrador.";
+    return "El pago con tarjeta no está disponible ahora mismo. Escríbenos y te cargamos los créditos.";
   }
   if (err.body?.code === "STRIPE_ERROR") {
     return "Stripe no pudo abrir el pago. Inténtalo de nuevo o pide créditos a un administrador.";

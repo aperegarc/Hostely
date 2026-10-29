@@ -66,7 +66,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             return;
         }
         if (is(method, path, "POST", "/api/v1/auth/register")
-                && !rateLimitService.tryAcquire("register:" + ip, 5, HOUR)) {
+                && !rateLimitService.tryAcquire("register:" + ip, 20, HOUR)) {
             reject(response);
             return;
         }
@@ -165,7 +165,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.getWriter().write(
-                "{\"code\":\"RATE_LIMITED\",\"message\":\"Too many requests. Wait a moment and try again.\"}"
+                "{\"code\":\"RATE_LIMITED\",\"message\":\"Demasiadas peticiones seguidas. Espera un momento y vuelve a intentarlo.\"}"
         );
     }
 }

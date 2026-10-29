@@ -116,7 +116,7 @@ public class OpportunityService {
         Match match = matchRepository.findByIdAndHostelryId(matchId, hostelry.getId())
                 .orElseThrow(() -> DomainException.notFound("Match not found"));
         if (!match.hasActiveNeed() || match.getStatus() == MatchStatus.CLOSED) {
-            throw DomainException.badRequest("This match is not active");
+            throw DomainException.badRequest("Esta conexión ya no está activa");
         }
         if (match.getStatus() == MatchStatus.OPEN) {
             requireConnectionSlot(hostelry, userId);
@@ -169,7 +169,7 @@ public class OpportunityService {
         Match match = matchRepository.findById(matchId)
                 .orElseThrow(() -> DomainException.notFound("Opportunity not found"));
         if (!match.getDistributor().getId().equals(distributor.getId())) {
-            throw DomainException.forbidden("Opportunity does not belong to this distributor");
+            throw DomainException.forbidden("Esta solicitud no es tuya");
         }
         return match;
     }
@@ -178,7 +178,7 @@ public class OpportunityService {
     public PublicOpportunityResponse sendIntroduction(UUID userId, UUID matchId) {
         Match match = requireDistributorMatch(userId, matchId);
         if (!isAccepted(match)) {
-            throw DomainException.badRequest("Accept the connection before sending your details");
+            throw DomainException.badRequest("Acepta la conexión antes de enviar tu ficha");
         }
         Distributor distributor = match.getDistributor();
         var catalog = introductionMailService.resolveCatalog(distributor, CatalogSource.PROFILE, null);
@@ -198,7 +198,7 @@ public class OpportunityService {
     public PublicOpportunityResponse recordOutcome(UUID userId, UUID matchId, DealOutcome outcome) {
         Match match = requireDistributorMatch(userId, matchId);
         if (!isAccepted(match)) {
-            throw DomainException.badRequest("Only accepted connections have an outcome");
+            throw DomainException.badRequest("Solo puedes marcar el resultado tras aceptar la conexión");
         }
         if (match.getOutcome() != outcome) {
             match.recordOutcome(outcome);

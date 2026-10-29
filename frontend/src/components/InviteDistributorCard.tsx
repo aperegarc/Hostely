@@ -33,7 +33,7 @@ export function InviteDistributorCard({ compact = false }: { compact?: boolean }
         Si nadie cubre tu zona todavía, invítale por correo. Se registra como distribuidor y entra en el matching.
       </p>
       {sent ? (
-        <p className="mt-4 text-sm font-medium text-ok">Invitación enviada. Si no llega, que revise spam o Mailpit en local.</p>
+        <p className="mt-4 text-sm font-medium text-ok">Invitación enviada. Si no le llega, que revise la carpeta de spam.</p>
       ) : (
         <form className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={onSubmit}>
           <div className="min-w-0 flex-1">

@@ -73,7 +73,7 @@ public class RatingService {
         boolean hostelero = match.getHostelry().getUser().getId().equals(userId);
         boolean distributor = match.getDistributor().getUser().getId().equals(userId);
         if (!hostelero && !distributor) {
-            throw DomainException.forbidden("Match does not belong to this user");
+            throw DomainException.forbidden("Esta conexión no es tuya");
         }
         if (match.getStatus() != MatchStatus.UNLOCKED && match.getStatus() != MatchStatus.CONTACTED) {
             throw DomainException.unprocessable(

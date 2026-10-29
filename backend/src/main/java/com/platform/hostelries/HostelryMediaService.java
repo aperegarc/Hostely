@@ -119,7 +119,7 @@ public class HostelryMediaService {
         boolean allowed = matchRepository.findByHostelryIdOrderByCreatedAtDesc(hostelryId).stream()
                 .anyMatch(match -> match.getDistributor().getUser().getId().equals(distributorUserId));
         if (!allowed) {
-            throw DomainException.forbidden("You can only see photos of matched businesses");
+            throw DomainException.forbidden("Solo puedes ver fotos de negocios compatibles contigo");
         }
         return hostelry;
     }

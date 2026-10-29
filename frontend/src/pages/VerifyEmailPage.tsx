@@ -15,7 +15,7 @@ export function VerifyEmailPage() {
   const [email, setEmail] = useState(emailFromQuery);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(
-    token ? "Confirmando tu correo…" : "Revisa tu bandeja (o Mailpit en local) y abre el enlace de confirmación.",
+    token ? "Confirmando tu correo…" : "Revisa tu bandeja de entrada (y spam) y abre el enlace de confirmación.",
   );
   const [busy, setBusy] = useState(Boolean(token));
 

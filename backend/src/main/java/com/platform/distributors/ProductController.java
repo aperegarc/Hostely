@@ -59,7 +59,7 @@ public class ProductController {
         Distributor distributor = distributorService.requireMine(currentUser.requireUserId());
         Category category = categoryRepository.findById(request.categoryId())
                 .filter(Category::isActive)
-                .orElseThrow(() -> DomainException.badRequest("Unknown category"));
+                .orElseThrow(() -> DomainException.badRequest("Esa categoría no existe"));
         Product product = new Product();
         product.setDistributor(distributor);
         product.setCategory(category);
@@ -76,7 +76,7 @@ public class ProductController {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> DomainException.notFound("Product not found"));
         if (!product.getDistributor().getId().equals(distributor.getId())) {
-            throw DomainException.forbidden("Cannot modify another distributor's product");
+            throw DomainException.forbidden("No puedes cambiar el producto de otro distribuidor");
         }
         productRepository.delete(product);
     }

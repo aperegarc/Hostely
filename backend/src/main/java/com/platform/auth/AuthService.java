@@ -71,14 +71,14 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request, HttpServletResponse response) {
         if (request.role() == Role.ADMIN) {
-            throw DomainException.badRequest("Cannot self-assign ADMIN role");
+            throw DomainException.badRequest("No puedes registrarte como administrador");
         }
         if (request.role() != Role.HOSTELER && request.role() != Role.DISTRIBUTOR) {
-            throw DomainException.badRequest("Role must be HOSTELER or DISTRIBUTOR");
+            throw DomainException.badRequest("Elige si eres hostelero o distribuidor");
         }
         String email = normalizeEmail(request.email());
         if (userRepository.existsByEmailIgnoreCase(email)) {
-            throw DomainException.conflict("Could not complete registration with this email");
+            throw DomainException.conflict("No se pudo completar el registro con este email");
         }
         boolean verify = appProperties.getSecurity().isEmailVerificationRequired();
         User user = new User();
@@ -105,12 +105,12 @@ public class AuthService {
     public AuthResponse login(LoginRequest request, HttpServletResponse response) {
         String email = normalizeEmail(request.email());
         User user = userRepository.findByEmailIgnoreCase(email)
-                .orElseThrow(() -> DomainException.unauthorized("Invalid email or password"));
+                .orElseThrow(() -> DomainException.unauthorized("Email o contraseña incorrectos"));
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
-            throw DomainException.unauthorized("Invalid email or password");
+            throw DomainException.unauthorized("Email o contraseña incorrectos");
         }
         if (user.getStatus() == UserStatus.SUSPENDED || user.getDeletedAt() != null) {
-            throw DomainException.forbidden("Account is suspended");
+            throw DomainException.forbidden("Esta cuenta está suspendida");
         }
         if (user.getStatus() == UserStatus.PENDING) {
             throw DomainException.unprocessable("EMAIL_NOT_VERIFIED", "Confirm your email before signing in");
@@ -145,7 +145,7 @@ public class AuthService {
         AuthToken token = requireFreshToken(rawToken, AuthTokenPurpose.VERIFY_EMAIL);
         User user = token.getUser();
         if (user.getStatus() == UserStatus.SUSPENDED) {
-            throw DomainException.forbidden("Account is suspended");
+            throw DomainException.forbidden("Esta cuenta está suspendida");
         }
         user.setStatus(UserStatus.ACTIVE);
         token.setUsedAt(Instant.now());
@@ -209,12 +209,12 @@ public class AuthService {
 
     private AuthToken requireFreshToken(String raw, AuthTokenPurpose purpose) {
         if (raw == null || raw.isBlank()) {
-            throw DomainException.badRequest("Invalid or expired link");
+            throw DomainException.badRequest("El enlace no es válido o ha caducado. Pide uno nuevo.");
         }
         AuthToken token = authTokenRepository.findByTokenHashAndPurpose(sha256(raw.trim()), purpose)
-                .orElseThrow(() -> DomainException.badRequest("Invalid or expired link"));
+                .orElseThrow(() -> DomainException.badRequest("El enlace no es válido o ha caducado. Pide uno nuevo."));
         if (token.getUsedAt() != null || token.getExpiresAt().isBefore(Instant.now())) {
-            throw DomainException.badRequest("Invalid or expired link");
+            throw DomainException.badRequest("El enlace no es válido o ha caducado. Pide uno nuevo.");
         }
         return token;
     }

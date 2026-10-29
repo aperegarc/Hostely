@@ -293,7 +293,7 @@ public class AdminController {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> DomainException.notFound("User not found"));
         if (user.getId().equals(currentUser.requireUserId()) && status == UserStatus.SUSPENDED) {
-            throw DomainException.badRequest("You cannot suspend your own admin account");
+            throw DomainException.badRequest("No puedes suspender tu propia cuenta de administrador");
         }
         user.setStatus(status);
         if (status == UserStatus.SUSPENDED) {

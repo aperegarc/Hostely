@@ -324,6 +324,16 @@ public class AppProperties {
     public static class Stripe {
         private String secretKey = "";
         private String webhookSecret = "";
+        /** Stripe Tax Rate (e.g. IVA 21 % exclusive) added to every credit pack; blank charges the bare price. */
+        private String taxRateId = "";
+
+        public String getTaxRateId() {
+            return taxRateId;
+        }
+
+        public void setTaxRateId(String taxRateId) {
+            this.taxRateId = taxRateId;
+        }
 
         public String getSecretKey() {
             return secretKey;

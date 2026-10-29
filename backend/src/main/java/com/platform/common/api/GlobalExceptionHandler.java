@@ -34,7 +34,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex) {
         return ResponseEntity.badRequest()
-                .body(ApiError.of("BAD_REQUEST", "Malformed request body"));
+                .body(ApiError.of("BAD_REQUEST", "La petición no es válida"));
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
@@ -49,7 +49,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiError> handleBadCredentials(BadCredentialsException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(ApiError.of("UNAUTHORIZED", "Invalid email or password"));
+                .body(ApiError.of("UNAUTHORIZED", "Email o contraseña incorrectos"));
     }
 
     @ExceptionHandler(AuthenticationException.class)
@@ -61,12 +61,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(ApiError.of("FORBIDDEN", "Access denied"));
+                .body(ApiError.of("FORBIDDEN", "No tienes permiso para hacer esto"));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGeneric(Exception ex) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiError.of("INTERNAL_ERROR", "Unexpected error"));
+                .body(ApiError.of("INTERNAL_ERROR", "Algo ha fallado. Inténtalo de nuevo en un momento."));
     }
 }

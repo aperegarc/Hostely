@@ -63,7 +63,7 @@ public class NeedService {
     public NeedResponse update(UUID userId, UUID needId, UpsertNeedRequest request) {
         Need need = requireOwned(userId, needId);
         if (need.getStatus() == NeedStatus.CLOSED || need.getStatus() == NeedStatus.EXPIRED) {
-            throw DomainException.badRequest("Closed or expired needs cannot be edited");
+            throw DomainException.badRequest("Las necesidades cerradas o caducadas no se pueden editar");
         }
         apply(need, request);
         needRepository.save(need);
@@ -77,7 +77,7 @@ public class NeedService {
     public NeedResponse activate(UUID userId, UUID needId) {
         Need need = requireOwned(userId, needId);
         if (need.getStatus() == NeedStatus.CLOSED || need.getStatus() == NeedStatus.EXPIRED) {
-            throw DomainException.badRequest("Cannot activate a closed or expired need");
+            throw DomainException.badRequest("No se puede reactivar una necesidad cerrada o caducada");
         }
         need.setStatus(NeedStatus.ACTIVE);
         needRepository.save(need);
@@ -97,7 +97,7 @@ public class NeedService {
     private void apply(Need need, UpsertNeedRequest request) {
         Category category = categoryRepository.findById(request.categoryId())
                 .filter(Category::isActive)
-                .orElseThrow(() -> DomainException.badRequest("Unknown category"));
+                .orElseThrow(() -> DomainException.badRequest("Esa categoría no existe"));
         need.setCategory(category);
         need.setTitle(blankToNull(request.title()));
         need.setDescription(blankToNull(request.description()));
@@ -112,7 +112,7 @@ public class NeedService {
         Need need = needRepository.findById(needId)
                 .orElseThrow(() -> DomainException.notFound("Need not found"));
         if (!need.getHostelry().getId().equals(hostelry.getId())) {
-            throw DomainException.forbidden("Cannot modify another hostelry's need");
+            throw DomainException.forbidden("No puedes cambiar la necesidad de otro local");
         }
         return need;
     }

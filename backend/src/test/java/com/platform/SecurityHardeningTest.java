@@ -138,7 +138,7 @@ class SecurityHardeningTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void publicCatalogRequiresAMatch() throws Exception {
+    void catalogStaysPrivateUntilTheConnectionIsAccepted() throws Exception {
         Fixture fixture = matchedCatalog();
         String strangerToken = AuthSupport.registerAndToken(
                 mockMvc, objectMapper, AuthSupport.uniqueEmail("stranger"), Role.HOSTELER);
@@ -149,9 +149,10 @@ class SecurityHardeningTest extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + strangerToken))
                 .andExpect(status().isForbidden());
 
+        // Even a compatible hostelero cannot see it yet: the catalogue would reveal the brand.
         mockMvc.perform(get("/api/v1/distributors/" + fixture.distributorId + "/catalog")
                         .header("Authorization", "Bearer " + fixture.hosteleroToken))
-                .andExpect(status().isOk());
+                .andExpect(status().isForbidden());
     }
 
     @Test

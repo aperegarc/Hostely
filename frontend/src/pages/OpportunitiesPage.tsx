@@ -135,7 +135,7 @@ export function OpportunitiesPage() {
                       {" · "}
                       {item.city}
                     </p>
-                    {item.needs.map((need) => <NeedQualifiers key={need.id} need={need} />)}
+                    {item.needs.map((need) => <NeedQualifiers key={need.id} need={need} detail />)}
                     {item.otherProviders != null && (
                       <p className="mt-1 text-xs text-muted">
                         {item.otherProviders === 0

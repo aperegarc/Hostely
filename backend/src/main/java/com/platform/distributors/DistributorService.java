@@ -95,6 +95,9 @@ public class DistributorService {
         distributor.setProvince(blankToNull(request.province()));
         distributor.setAcceptingOpportunities(Boolean.TRUE.equals(request.acceptingOpportunities()));
         distributor.setCommercialDescription(blankToNull(request.commercialDescription()));
+        distributor.setDeliveryDays(request.deliveryDays());
+        distributor.setMinOrderEuros(request.minOrderEuros());
+        distributor.setLeadTime(request.leadTime());
         if (request.catalogPdfPublic() != null) {
             distributor.setCatalogPdfPublic(request.catalogPdfPublic());
         }

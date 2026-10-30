@@ -1,6 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError, errorMessage } from "../api/client";
-import type { CatalogItem, MonthlySpend, NeedResponse, NeedUrgency, SwitchReason } from "../api/types";
+import type {
+  CatalogItem,
+  DeliveryFrequency,
+  MonthlySpend,
+  NeedResponse,
+  NeedUrgency,
+  SwitchReason,
+  VolumeUnit,
+} from "../api/types";
+import { Icon } from "../components/Icon";
 import { NeedQualifiers } from "../components/NeedQualifiers";
 import {
   Badge,
@@ -14,10 +23,14 @@ import {
   inputClass,
 } from "../components/ui";
 import {
+  FREQUENCY_OPTIONS,
   SPEND_OPTIONS,
   SWITCH_REASON_OPTIONS,
   URGENCY_OPTIONS,
+  VOLUME_UNIT_OPTIONS,
+  defaultUnitFor,
   needStatusLabel,
+  volumeLabel,
 } from "../lib/labels";
 
 /** Single-choice chip group. Not wrapped in a <label>: that would rename every chip after the group title. */
@@ -77,6 +90,18 @@ export function NeedsPage() {
   const [urgency, setUrgency] = useState<NeedUrgency | null>(null);
   const [monthlySpend, setMonthlySpend] = useState<MonthlySpend | null>(null);
   const [switchReason, setSwitchReason] = useState<SwitchReason | null>(null);
+  const [volumeAmount, setVolumeAmount] = useState("");
+  const [volumeUnit, setVolumeUnit] = useState<VolumeUnit | null>(null);
+  const [deliveryFrequency, setDeliveryFrequency] = useState<DeliveryFrequency | null>(null);
+  const [products, setProducts] = useState("");
+  const categoryCode = categories.find((item) => item.id === categoryId)?.code;
+  const unit = volumeUnit ?? defaultUnitFor(categoryCode);
+  const amount = Number.parseInt(volumeAmount, 10);
+  const preview = volumeLabel({
+    volumeAmount: Number.isFinite(amount) && amount > 0 ? amount : null,
+    volumeUnit: unit,
+    deliveryFrequency,
+  });
   const [error, setError] = useState<string | null>(null);
 
   async function load() {
@@ -108,7 +133,18 @@ export function NeedsPage() {
     try {
       const created = await api<NeedResponse>("/needs", {
         method: "POST",
-        body: JSON.stringify({ categoryId, title, description, urgency, monthlySpend, switchReason }),
+        body: JSON.stringify({
+          categoryId,
+          title,
+          description,
+          urgency,
+          monthlySpend,
+          switchReason,
+          volumeAmount: Number.isFinite(amount) && amount > 0 ? amount : null,
+          volumeUnit: Number.isFinite(amount) && amount > 0 ? unit : null,
+          deliveryFrequency,
+          products,
+        }),
       });
       await api(`/needs/${created.id}/activate`, { method: "POST" });
       setTitle("");
@@ -116,6 +152,10 @@ export function NeedsPage() {
       setUrgency(null);
       setMonthlySpend(null);
       setSwitchReason(null);
+      setVolumeAmount("");
+      setVolumeUnit(null);
+      setDeliveryFrequency(null);
+      setProducts("");
       await load();
     } catch (err) {
       setError(err instanceof ApiError ? errorMessage(err, "Crea primero el perfil del negocio") : "Crea primero el perfil del negocio");
@@ -159,19 +199,59 @@ export function NeedsPage() {
             <input className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Bebidas para terraza" />
           </Field>
           <div className="space-y-4 rounded-lg border border-line bg-surface-bright p-4">
-            <p className="text-sm text-muted">
-              Opcional, pero los proveedores responden antes a las solicitudes con estos datos. Tu nombre y tu contacto siguen ocultos hasta que se acepte la conexión.
-            </p>
+            <div>
+              <p className="text-sm font-semibold text-ink">Cuánto pedirías</p>
+              <p className="mt-0.5 text-sm text-muted">
+                Con cantidades, el proveedor sabe si le encajas y te llama con precio. Tu nombre y tu contacto siguen ocultos hasta que se acepte la conexión.
+              </p>
+            </div>
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-3">
+              <Field label="Cantidad por pedido">
+                <input
+                  className={inputClass}
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={100000}
+                  value={volumeAmount}
+                  onChange={(e) => setVolumeAmount(e.target.value)}
+                  placeholder="20"
+                />
+              </Field>
+              <Field label="Unidad">
+                <select className={inputClass} value={unit} onChange={(e) => setVolumeUnit(e.target.value as VolumeUnit)}>
+                  {VOLUME_UNIT_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <ChoiceChips label="¿Cada cuánto?" options={FREQUENCY_OPTIONS} value={deliveryFrequency} onChange={setDeliveryFrequency} />
+            {preview && (
+              <p className="flex items-center gap-1.5 rounded-lg bg-primary-fixed/50 px-3 py-2 text-sm font-semibold text-primary">
+                <Icon name="inventory_2" className="!text-[18px]" />
+                {preview}
+              </p>
+            )}
+            <Field label="Productos o marcas">
+              <input
+                className={inputClass}
+                maxLength={300}
+                value={products}
+                onChange={(e) => setProducts(e.target.value)}
+                placeholder="Estrella Galicia de barril, refrescos, agua"
+              />
+            </Field>
             <ChoiceChips label="¿Para cuándo?" options={URGENCY_OPTIONS} value={urgency} onChange={setUrgency} />
             <ChoiceChips label="Compra mensual aproximada en esta categoría" options={SPEND_OPTIONS} value={monthlySpend} onChange={setMonthlySpend} />
             <ChoiceChips label="¿Por qué buscas proveedor?" options={SWITCH_REASON_OPTIONS} value={switchReason} onChange={setSwitchReason} />
-            <Field label="Detalles (marcas, formatos, frecuencia de reparto…)">
+            <Field label="Algo más (horario de reparto, formatos…)">
               <textarea
                 className={`${inputClass} min-h-20`}
                 maxLength={2000}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Barril de 30 L, reparto dos veces por semana"
+                placeholder="Reparto antes de las 11, barril de 30 L"
               />
             </Field>
           </div>

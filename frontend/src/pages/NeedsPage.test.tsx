@@ -27,6 +27,10 @@ describe("NeedsPage", () => {
     await userEvent.click(screen.getByRole("button", { name: "Lo necesito ya" }));
     await userEvent.click(screen.getByRole("button", { name: "> 3.000 €/mes" }));
     await userEvent.click(screen.getByRole("button", { name: "Mal servicio actual" }));
+    await userEvent.type(screen.getByLabelText("Cantidad por pedido"), "6");
+    await userEvent.click(screen.getByRole("button", { name: "Semanal" }));
+    await userEvent.type(screen.getByLabelText("Productos o marcas"), "Café en grano Illy");
+    expect(screen.getByText("6 kg por semana · ≈ 26 kg/mes")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Lo necesito ya" })).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(screen.getByRole("button", { name: "Publicar" }));
 
@@ -38,6 +42,10 @@ describe("NeedsPage", () => {
       urgency: "NOW",
       monthlySpend: "OVER_3000",
       switchReason: "SERVICE",
+      volumeAmount: 6,
+      volumeUnit: "KG",
+      deliveryFrequency: "WEEKLY",
+      products: "Café en grano Illy",
     });
     expect(await screen.findByText("Café para barra")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Lo necesito ya" })).toHaveAttribute("aria-pressed", "false");

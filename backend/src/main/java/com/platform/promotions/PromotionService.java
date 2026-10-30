@@ -1,5 +1,6 @@
 package com.platform.promotions;
 
+import com.platform.leads.dto.DistributorPublicResponse;
 import com.platform.analytics.AnalyticsEventType;
 import com.platform.analytics.AnalyticsService;
 import com.platform.catalog.Category;
@@ -172,13 +173,17 @@ public class PromotionService {
         boolean canRequest = match != null
                 && match.getStatus() == MatchStatus.OPEN
                 && match.hasActiveNeed();
+        // Like the shop window: the brand only shows once the connection is accepted.
+        boolean connected = match != null
+                && (match.getStatus() == MatchStatus.UNLOCKED || match.getStatus() == MatchStatus.CONTACTED);
+        String name = distributor.getCompanyName();
         return new HostelryPromotionResponse(
                 promotion.getId(),
-                promotion.getHeadline(),
-                promotion.getBody(),
+                connected ? promotion.getHeadline() : DistributorPublicResponse.hideName(promotion.getHeadline(), name),
+                connected ? promotion.getBody() : DistributorPublicResponse.hideName(promotion.getBody(), name),
                 promotion.hasImage(),
                 promotion.getCategory() == null ? null : com.platform.catalog.dto.CatalogItemResponse.from(promotion.getCategory()),
-                distributor.getCompanyName(),
+                connected ? name : DistributorPublicResponse.alias(distributor),
                 distributor.getId(),
                 match == null ? null : match.getId(),
                 canRequest,

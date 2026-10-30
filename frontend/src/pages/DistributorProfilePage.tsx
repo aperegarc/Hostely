@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api, errorMessage } from "../api/client";
-import type { CatalogItem, DistributorResponse, ProductItem } from "../api/types";
+import type { CatalogItem, DayOfWeek, DistributorResponse, LeadTime, ProductItem } from "../api/types";
+import { DAY_OPTIONS, LEAD_TIME_OPTIONS } from "../lib/labels";
 import { AccountPrivacyCard } from "../components/AccountPrivacyCard";
 import { CatalogPreview } from "../components/CatalogPreview";
 import { Card, ErrorBanner, Field, Form, Page, PrimaryButton, inputClass } from "../components/ui";
@@ -26,6 +27,9 @@ export function DistributorProfilePage() {
     catalogPdfPublic: true,
     categoryIds: [] as string[],
     establishmentTypeIds: [] as string[],
+    deliveryDays: [] as DayOfWeek[],
+    minOrderEuros: "",
+    leadTime: "" as LeadTime | "",
   });
 
   function applyProfile(next: DistributorResponse) {
@@ -42,6 +46,9 @@ export function DistributorProfilePage() {
       catalogPdfPublic: next.catalogPdfPublic,
       categoryIds: next.categories.map((c) => c.id),
       establishmentTypeIds: next.establishmentTypes.map((t) => t.id),
+      deliveryDays: next.deliveryDays ?? [],
+      minOrderEuros: next.minOrderEuros == null ? "" : String(next.minOrderEuros),
+      leadTime: next.leadTime ?? "",
     });
   }
 
@@ -90,6 +97,8 @@ export function DistributorProfilePage() {
           city: form.city.trim(),
           province: form.province.trim(),
           commercialDescription: form.commercialDescription.trim(),
+          minOrderEuros: form.minOrderEuros.trim() === "" ? null : Number.parseInt(form.minOrderEuros, 10),
+          leadTime: form.leadTime || null,
         }),
       });
       applyProfile(next);
@@ -145,7 +154,7 @@ export function DistributorProfilePage() {
   }
 
   return (
-    <Page title="Tu escaparate" subtitle="Así te ven los hosteleros. El teléfono y el email solo se revelan si aceptas una conexión.">
+    <Page title="Tu escaparate" subtitle="Así te ven los hosteleros: sin tu nombre ni tu contacto hasta que aceptas una conexión. Compiten tus condiciones, no tu marca.">
       <Card>
         <Form onSubmit={onSubmit}>
           <ErrorBanner message={error} />
@@ -159,9 +168,68 @@ export function DistributorProfilePage() {
               maxLength={1000}
               value={form.commercialDescription}
               onChange={(e) => setForm({ ...form, commercialDescription: e.target.value })}
-              placeholder="Qué vendes, a quién atiendes y por qué un hostelero debería avisarte."
+              placeholder="Qué vendes, a quién atiendes y por qué un hostelero debería avisarte. No pongas el nombre de la empresa: lo ocultamos hasta que conectéis."
             />
           </Field>
+          <fieldset className="space-y-3 rounded-lg border border-line bg-surface-bright p-4">
+            <legend className="px-1 text-sm font-semibold text-ink">Cómo repartes</legend>
+            <p className="text-sm text-muted">Es lo que el hostelero compara antes de pedirte contacto.</p>
+            <div>
+              <p className="mb-1.5 text-sm text-muted">Días de reparto</p>
+              <div className="grid max-w-sm grid-cols-7 gap-1.5">
+                {DAY_OPTIONS.map((day) => {
+                  const on = form.deliveryDays.includes(day.value);
+                  return (
+                    <button
+                      key={day.value}
+                      type="button"
+                      aria-pressed={on}
+                      aria-label={day.label}
+                      onClick={() =>
+                        setForm({
+                          ...form,
+                          deliveryDays: on
+                            ? form.deliveryDays.filter((d) => d !== day.value)
+                            : [...form.deliveryDays, day.value],
+                        })
+                      }
+                      className={`h-10 rounded-lg text-sm font-semibold ${
+                        on ? "bg-primary text-white" : "border border-line bg-surface text-muted"
+                      }`}
+                    >
+                      {day.short}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Pedido mínimo (€)">
+                <input
+                  className={inputClass}
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={100000}
+                  value={form.minOrderEuros}
+                  onChange={(e) => setForm({ ...form, minOrderEuros: e.target.value })}
+                  placeholder="0 si no hay mínimo"
+                />
+              </Field>
+              <Field label="Plazo de entrega">
+                <select
+                  className={inputClass}
+                  value={form.leadTime}
+                  onChange={(e) => setForm({ ...form, leadTime: e.target.value as LeadTime | "" })}
+                >
+                  <option value="">Sin indicar</option>
+                  {LEAD_TIME_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+          </fieldset>
           <Field label="Contacto">
             <input className={inputClass} value={form.contactName} onChange={(e) => setForm({ ...form, contactName: e.target.value })} required />
           </Field>
@@ -219,18 +287,7 @@ export function DistributorProfilePage() {
       <Card>
         <h2 className="font-serif text-lg font-semibold">Catálogo PDF</h2>
         <p className="mt-1 text-sm text-muted">
-          Si lo marcas como público, el hostelero lo ve en cuanto sois compatibles, antes de mostrar interés.
-        </p>
-        <label className="mt-3 flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={form.catalogPdfPublic}
-            onChange={(e) => setForm({ ...form, catalogPdfPublic: e.target.checked })}
-          />
-          Visible de primeras en mi perfil
-        </label>
-        <p className="mt-1 text-xs text-muted">
-          Guarda el perfil para aplicar el cambio de visibilidad si ya tienes un PDF subido.
+          Lleva tu marca, así que el hostelero lo ve cuando aceptas la conexión. Antes ve tus categorías, productos y condiciones de reparto.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label className="rounded-md border border-line px-4 py-2 text-sm">

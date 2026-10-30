@@ -279,6 +279,15 @@ El admin ve el embudo en `GET /api/v1/admin/funnel`.
 
 ---
 
+## 14b. Leads concretos y distribuidor anónimo (30-10-2026)
+
+- **Cantidad en la necesidad.** El hostelero puede indicar cantidad por pedido + unidad (cajas, barriles, kg, litros, unidades), frecuencia de reparto y productos/marcas. El distribuidor ve «20 cajas por reparto · ≈ 174 cajas/mes» y cuántos de los 6 datos del pedido rellenó («Pedido detallado: 4 de 6»). Cantidad y unidad van juntas o ninguna.
+- **Tope por necesidad.** Además del tope de 5 conexiones por local, cada necesidad se comparte con **3 distribuidores como máximo** (`LEADS_MAX_CONNECTIONS_PER_NEED`). Error `NEED_INTEREST_LIMIT_REACHED`. Así nadie paga por un cliente que han pedido todos.
+- **Distribuidor anónimo hasta conectar.** El hostelero no ve nombre, contacto ni catálogo PDF del distribuidor hasta que este acepta. Ve un alias («Distribuidor de bebidas · Vigo»), categorías, productos, zonas, días de reparto, pedido mínimo, plazo de entrega y valoración. El nombre de la empresa se tapa también en la descripción, en los nombres de zona y en los anuncios de la vitrina. El catálogo deja de poder ser «público».
+- Límite conocido: la imagen de un anuncio de vitrina o un texto con la marca mal escrita pueden identificar al distribuidor; se pide en el formulario que no la incluyan.
+
+---
+
 ## 15. Fuera del MVP
 
 Chat, pedidos, facturación ERP, logística, suscripciones, IA, app nativa, opiniones/reviews con texto, CRM, microservicios, Kafka, Kubernetes, landing/branding definitivos, directorio público SEO, expansión fuera de Galicia.

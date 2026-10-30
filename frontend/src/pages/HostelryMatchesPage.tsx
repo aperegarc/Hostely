@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { distributorName } from "../lib/labels";
+import { DeliveryTerms } from "../components/DeliveryTerms";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import type { HostelryMatch } from "../api/types";
@@ -6,6 +8,8 @@ import { Icon } from "../components/Icon";
 import { RatingMini } from "../components/RatingStars";
 import { InviteDistributorCard } from "../components/InviteDistributorCard";
 import { Badge, CategoryChip, EmptyState, Page, Skeleton } from "../components/ui";
+
+const MAX_PER_NEED = 3;
 
 export function HostelryMatchesPage() {
   const [matches, setMatches] = useState<HostelryMatch[] | null>(null);
@@ -35,6 +39,17 @@ export function HostelryMatchesPage() {
       || match.distributor.categories.some((category) => category.name === categoryFilter)
     );
   });
+
+  // Igual que el tope del servidor: cada necesidad se comparte con pocos proveedores.
+  const perNeed = new Map<string, { name: string; count: number }>();
+  for (const match of [...accepted, ...waiting]) {
+    for (const need of match.needs) {
+      const entry = perNeed.get(need.id) ?? { name: need.title || need.category.name, count: 0 };
+      entry.count += 1;
+      perNeed.set(need.id, entry);
+    }
+  }
+  const fullNeeds = [...perNeed.values()].filter((entry) => entry.count >= MAX_PER_NEED).map((entry) => entry.name);
 
   if (!matches) {
     return <Skeleton className="h-40" />;
@@ -106,7 +121,7 @@ export function HostelryMatchesPage() {
                           <Icon name="local_shipping" className="text-xl" />
                         </div>
                         <div>
-                          <h3 className="text-sm font-semibold text-ink">{match.distributor.companyName}</h3>
+                          <h3 className="text-sm font-semibold text-ink">{distributorName(match.distributor)}</h3>
                           <p className="text-sm text-muted">
                             {match.needs.map((need) => need.category.name).join(" · ") || "Compatible"}
                           </p>
@@ -128,7 +143,11 @@ export function HostelryMatchesPage() {
               </h2>
               <div className="rounded-xl border border-line bg-surface p-1 shadow-soft">
                 <div className="border-b border-line p-4">
-                  <p className="mb-3 text-sm text-muted">Sugerencias según tus necesidades activas.</p>
+                  <p className="mb-1 text-sm text-muted">Sugerencias según tus necesidades activas.</p>
+                  <p className="mb-3 text-xs text-muted">
+                    Puedes pedir contacto a {MAX_PER_NEED} proveedores por necesidad
+                    {fullNeeds.length > 0 ? ` · ya completa: ${fullNeeds.join(", ")}` : ""}.
+                  </p>
                   <div className="flex gap-2 overflow-x-auto pb-1">
                     <FilterChip
                       active={categoryFilter === "all"}
@@ -202,7 +221,7 @@ function AcceptedCard({ match }: { match: HostelryMatch }) {
             <Icon name="storefront" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-ink">{distributor.companyName}</h3>
+            <h3 className="text-sm font-bold text-ink">{distributorName(distributor)}</h3>
             <div className="mt-0.5">
               <RatingMini rating={distributor.rating} />
             </div>
@@ -249,7 +268,7 @@ function CompatibleRow({ match }: { match: HostelryMatch }) {
     <div className="border-b border-line p-4 last:border-b-0 hover:bg-surface-low">
       <div className="mb-2 flex items-start justify-between">
         <div>
-          <h3 className="text-sm font-bold text-ink">{distributor.companyName}</h3>
+          <h3 className="text-sm font-bold text-ink">{distributorName(distributor)}</h3>
           <div className="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted">
             <RatingMini rating={distributor.rating} />
             {distributor.city && (
@@ -265,6 +284,9 @@ function CompatibleRow({ match }: { match: HostelryMatch }) {
             <Icon name="picture_as_pdf" className="text-sm" />
           </span>
         )}
+      </div>
+      <div className="mb-3">
+        <DeliveryTerms distributor={distributor} compact />
       </div>
       <div className="mb-3 flex flex-wrap gap-1.5">
         {match.needs.map((need) => (

@@ -1,11 +1,15 @@
 package com.platform.distributors.dto;
 
+import com.platform.distributors.LeadTime;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.time.DayOfWeek;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -26,7 +30,10 @@ public record UpsertDistributorRequest(
         @NotEmpty List<UUID> categoryIds,
         @NotEmpty List<UUID> establishmentTypeIds,
         @Size(max = 1000) String commercialDescription,
-        Boolean catalogPdfPublic
+        Boolean catalogPdfPublic,
+        List<DayOfWeek> deliveryDays,
+        @Min(0) @Max(100000) Integer minOrderEuros,
+        LeadTime leadTime
 ) {
     public UpsertDistributorRequest {
         companyName = trim(companyName);

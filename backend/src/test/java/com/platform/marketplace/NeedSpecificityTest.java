@@ -1,0 +1,198 @@
+package com.platform.marketplace;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.platform.support.AbstractIntegrationTest;
+import com.platform.support.AuthSupport;
+import com.platform.users.Role;
+import jakarta.mail.internet.MimeMessage;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@TestPropertySource(properties = {
+        "app.leads.max-connections-per-hostelry=5",
+        "app.leads.max-connections-per-need=1"
+})
+class NeedSpecificityTest extends AbstractIntegrationTest {
+
+    private static final List<List<List<Double>>> PONTEVEDRA_ZONE = List.of(List.of(
+            List.of(-8.80, 42.30),
+            List.of(-8.40, 42.30),
+            List.of(-8.40, 42.60),
+            List.of(-8.80, 42.60),
+            List.of(-8.80, 42.30)
+    ));
+
+    @Autowired
+    MockMvc mockMvc;
+    @Autowired
+    ObjectMapper objectMapper;
+    @MockitoBean
+    JavaMailSender mailSender;
+
+    @BeforeEach
+    void stubMailSender() {
+        JavaMailSenderImpl real = new JavaMailSenderImpl();
+        when(mailSender.createMimeMessage()).thenAnswer((invocation) -> real.createMimeMessage());
+        doNothing().when(mailSender).send(any(MimeMessage.class));
+    }
+
+    @Test
+    void orderVolumeReachesDistributorAndEachNeedIsSharedWithFewSuppliers() throws Exception {
+        String hostelero = AuthSupport.registerAndToken(
+                mockMvc, objectMapper, AuthSupport.uniqueEmail("hv"), Role.HOSTELER);
+        String bebidas = idByCode(getJson(hostelero, "/api/v1/catalog/categories"), "BEBIDAS");
+        String restaurante = idByCode(getJson(hostelero, "/api/v1/catalog/establishment-types"), "RESTAURANTE");
+        upsertHostelry(hostelero, restaurante);
+
+        String first = AuthSupport.registerAndToken(
+                mockMvc, objectMapper, AuthSupport.uniqueEmail("dv1"), Role.DISTRIBUTOR);
+        String firstId = setUpDistributor(first, bebidas, restaurante);
+        String second = AuthSupport.registerAndToken(
+                mockMvc, objectMapper, AuthSupport.uniqueEmail("dv2"), Role.DISTRIBUTOR);
+        String secondId = setUpDistributor(second, bebidas, restaurante);
+
+        Map<String, Object> halfVolume = new HashMap<>();
+        halfVolume.put("categoryId", bebidas);
+        halfVolume.put("volumeAmount", 20);
+        mockMvc.perform(post("/api/v1/needs")
+                        .header("Authorization", "Bearer " + hostelero)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(halfVolume)))
+                .andExpect(status().isBadRequest());
+
+        Map<String, Object> need = new HashMap<>();
+        need.put("categoryId", bebidas);
+        need.put("title", "Cerveza de barril");
+        need.put("volumeAmount", 20);
+        need.put("volumeUnit", "KEGS");
+        need.put("deliveryFrequency", "WEEKLY");
+        need.put("products", "Estrella Galicia 30 L");
+        MvcResult created = mockMvc.perform(post("/api/v1/needs")
+                        .header("Authorization", "Bearer " + hostelero)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(need)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.volumeUnit").value("KEGS"))
+                .andReturn();
+        String needId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asText();
+        mockMvc.perform(post("/api/v1/needs/" + needId + "/activate").header("Authorization", "Bearer " + hostelero))
+                .andExpect(status().isOk());
+
+        JsonNode matches = getJson(hostelero, "/api/v1/hostelries/me/matches");
+        String firstMatch = matchFor(matches, firstId);
+        String secondMatch = matchFor(matches, secondId);
+
+        mockMvc.perform(post("/api/v1/hostelries/me/matches/" + firstMatch + "/interest")
+                        .header("Authorization", "Bearer " + hostelero))
+                .andExpect(status().isOk());
+        // The hostelry cap (5) has room, but this need is already shared with its one allowed supplier.
+        mockMvc.perform(post("/api/v1/hostelries/me/matches/" + secondMatch + "/interest")
+                        .header("Authorization", "Bearer " + hostelero))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("NEED_INTEREST_LIMIT_REACHED"));
+
+        mockMvc.perform(get("/api/v1/distributor/opportunities/" + firstMatch)
+                        .header("Authorization", "Bearer " + first))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.needs[0].volumeAmount").value(20))
+                .andExpect(jsonPath("$.needs[0].volumeUnit").value("KEGS"))
+                .andExpect(jsonPath("$.needs[0].deliveryFrequency").value("WEEKLY"))
+                .andExpect(jsonPath("$.needs[0].products").value("Estrella Galicia 30 L"));
+    }
+
+    private void upsertHostelry(String token, String typeId) throws Exception {
+        mockMvc.perform(put("/api/v1/hostelries/me")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "tradeName", "Taberna Calidade",
+                                "establishmentTypeId", typeId,
+                                "latitude", 42.4317,
+                                "longitude", -8.6446,
+                                "city", "Pontevedra",
+                                "province", "Pontevedra",
+                                "contactName", "Uxía",
+                                "phone", "666333444",
+                                "email", "uxia@calidade.example"
+                        ))))
+                .andExpect(status().isOk());
+    }
+
+    private String setUpDistributor(String token, String categoryId, String typeId) throws Exception {
+        MvcResult result = mockMvc.perform(put("/api/v1/distributors/me")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "companyName", "Bebidas Rías",
+                                "contactName", "Brais",
+                                "phone", "986000222",
+                                "email", "ventas@rias.example",
+                                "acceptingOpportunities", true,
+                                "categoryIds", List.of(categoryId),
+                                "establishmentTypeIds", List.of(typeId)
+                        ))))
+                .andExpect(status().isOk())
+                .andReturn();
+        mockMvc.perform(post("/api/v1/distributor/coverage")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Pontevedra",
+                                "polygon", Map.of("type", "Polygon", "coordinates", PONTEVEDRA_ZONE),
+                                "categoryIds", List.of(categoryId)
+                        ))))
+                .andExpect(status().isCreated());
+        return objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asText();
+    }
+
+    private String matchFor(JsonNode matches, String distributorId) {
+        for (JsonNode node : matches) {
+            if (distributorId.equals(node.path("distributor").path("id").asText())) {
+                return node.get("id").asText();
+            }
+        }
+        throw new AssertionError("No match for distributor " + distributorId);
+    }
+
+    private JsonNode getJson(String token, String path) throws Exception {
+        MvcResult result = mockMvc.perform(get(path).header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString());
+    }
+
+    private String idByCode(JsonNode array, String code) {
+        for (JsonNode node : array) {
+            if (code.equals(node.get("code").asText())) {
+                return node.get("id").asText();
+            }
+        }
+        throw new IllegalStateException("Missing catalog code " + code);
+    }
+}

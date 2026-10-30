@@ -20,6 +20,7 @@ import com.platform.matching.DealOutcome;
 import com.platform.matching.Match;
 import com.platform.matching.MatchRepository;
 import com.platform.matching.MatchStatus;
+import com.platform.needs.Need;
 import com.platform.needs.NeedStatus;
 import com.platform.notify.MarketplaceMailService;
 import com.platform.ratings.RatingService;
@@ -120,6 +121,7 @@ public class OpportunityService {
         }
         if (match.getStatus() == MatchStatus.OPEN) {
             requireConnectionSlot(hostelry, userId);
+            requireNeedSlot(hostelry, match, userId);
         }
         if (interestRepository.findByMatch(match).isEmpty()) {
             Interest interest = new Interest();
@@ -252,6 +254,31 @@ public class OpportunityService {
         }
     }
 
+    /**
+     * Each need can be shared with only a few distributors. The interest is allowed while at least
+     * one of the needs this distributor covers still has room.
+     */
+    private void requireNeedSlot(Hostelry hostelry, Match match, UUID userId) {
+        int max = appProperties.getLeads().getMaxConnectionsPerNeed();
+        if (max <= 0) {
+            return;
+        }
+        Map<UUID, Long> perNeed = matchRepository.findByHostelryIdOrderByCreatedAtDesc(hostelry.getId()).stream()
+                .filter(other -> !other.getId().equals(match.getId()))
+                .filter(other -> CONNECTED_STATUSES.contains(other.getStatus()))
+                .flatMap(other -> other.activeNeeds().stream())
+                .collect(Collectors.groupingBy(Need::getId, Collectors.counting()));
+        boolean room = match.activeNeeds().stream()
+                .anyMatch(need -> perNeed.getOrDefault(need.getId(), 0L) < max);
+        if (!room) {
+            analyticsService.record(AnalyticsEventType.INTEREST_LIMIT_REACHED, userId, hostelry.getId());
+            throw DomainException.unprocessable(
+                    "NEED_INTEREST_LIMIT_REACHED",
+                    "Ya has pedido contacto a " + max + " proveedores para esta necesidad. Espera su respuesta o cierra la necesidad."
+            );
+        }
+    }
+
     private Map<UUID, Long> connectionCounts(Collection<UUID> hostelryIds) {
         if (hostelryIds.isEmpty()) {
             return Map.of();
@@ -278,16 +305,12 @@ public class OpportunityService {
         }
         return hostelryRepository.findByUserId(userId)
                 .map(hostelry -> {
-                    if (matchRepository.existsByDistributorIdAndHostelryIdAndStatusIn(
+                    // The catalogue carries the brand: only after the connection is accepted.
+                    return matchRepository.existsByDistributorIdAndHostelryIdAndStatusIn(
                             distributor.getId(),
                             hostelry.getId(),
                             Set.of(MatchStatus.UNLOCKED, MatchStatus.CONTACTED)
-                    )) {
-                        return true;
-                    }
-                    return distributor.isCatalogPdfPublic()
-                            && distributor.hasCatalogPdf()
-                            && matchRepository.existsByDistributorIdAndHostelryId(distributor.getId(), hostelry.getId());
+                    );
                 })
                 .orElse(false);
     }

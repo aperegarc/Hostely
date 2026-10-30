@@ -7,7 +7,7 @@ import { AuthImage } from "../components/AuthImage";
 import { Icon } from "../components/Icon";
 import { RatingView } from "../components/RatingStars";
 import { Badge, Card, EmptyState, Page, PrimaryButton, Skeleton, TextLink } from "../components/ui";
-import { needStatusLabel, todayLabel } from "../lib/labels";
+import { needStatusLabel, todayLabel, distributorName } from "../lib/labels";
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -197,7 +197,7 @@ function HostelerDashboard() {
                     <Icon name="storefront" className="text-primary" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-ink">{match.distributor.companyName}</p>
+                    <p className="text-sm font-semibold text-ink">{distributorName(match.distributor)}</p>
                     <p className="text-xs text-muted">
                       {match.needs.map((need) => need.category.name).join(" · ") || "Compatible"}
                     </p>

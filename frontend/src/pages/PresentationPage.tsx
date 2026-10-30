@@ -3,17 +3,23 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { BrandMark } from "../components/BrandMark";
 import { Icon } from "../components/Icon";
-import { DemoApp } from "../marketing/DemoApp";
+import { DemoApp, progressForStep, scenesFor, type DemoRole } from "../marketing/DemoApp";
 
 export function PresentationPage() {
   const { user } = useAuth();
   const appTo = user ? "/app/dashboard" : "/login";
+  const [role, setRole] = useState<DemoRole>("HOSTELER");
+
+  const watchAs = (next: DemoRole) => {
+    setRole(next);
+    document.getElementById("como")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <div className="bg-paper text-ink">
       <Nav appTo={appTo} loggedIn={Boolean(user)} />
-      <Hero />
-      <Demo />
+      <Hero onWatch={watchAs} />
+      <Demo role={role} onRole={setRole} />
       <Features />
       <Roles />
       <Credits />
@@ -52,38 +58,51 @@ function Nav({ appTo, loggedIn }: { appTo: string; loggedIn: boolean }) {
   );
 }
 
-function Hero() {
+function Hero({ onWatch }: { onWatch: (role: DemoRole) => void }) {
   return (
-    <section className="relative mx-auto max-w-6xl px-5 pb-16 pt-14 md:px-8 md:pb-20 md:pt-20">
+    <section className="relative mx-auto max-w-6xl px-5 pb-12 pt-10 md:px-8 md:pb-20 md:pt-20">
       <div className="grid items-center gap-12 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Lanzamiento Vigo–Pontevedra</p>
-          <h1 className="mt-5 max-w-xl font-serif text-4xl font-bold leading-[1.08] tracking-tight md:text-6xl">
+          <h1 className="mt-4 max-w-xl font-serif text-[2.1rem] font-bold leading-[1.08] tracking-tight md:text-6xl">
             El proveedor paga
             <br />
             cuando el bar ya pidió que le llamen.
           </h1>
-          <p className="mt-6 max-w-lg text-lg leading-8 text-muted">
+          <p className="mt-5 max-w-lg text-base leading-7 text-muted md:text-lg md:leading-8">
             Hostelero gratis. Distribuidor: 1 crédito = 1 cliente cualificado. No es un directorio: es el contacto, en el momento justo.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#como" className="rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-primary-container">
-              Ver el recorrido
-            </a>
-            <Link to="/register" className="rounded-xl border border-line bg-surface px-6 py-3 text-sm font-semibold hover:bg-surface-container">
-              Crear cuenta
-            </Link>
+          <p className="mt-8 text-sm font-semibold">Mira cómo funciona para ti:</p>
+          <div className="mt-3 grid max-w-md grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => onWatch("HOSTELER")}
+              className="flex flex-col items-start gap-1 rounded-2xl bg-primary px-4 py-3.5 text-left text-white hover:bg-primary-container"
+            >
+              <Icon name="storefront" filled />
+              <span className="text-sm font-semibold">Tengo un bar</span>
+              <span className="text-xs text-white/75">Gratis, siempre</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onWatch("DISTRIBUTOR")}
+              className="flex flex-col items-start gap-1 rounded-2xl border border-line bg-surface px-4 py-3.5 text-left hover:bg-surface-container"
+            >
+              <Icon name="local_shipping" filled className="text-primary" />
+              <span className="text-sm font-semibold">Soy distribuidor</span>
+              <span className="text-xs text-muted">1 crédito = 1 cliente</span>
+            </button>
           </div>
         </div>
-        <ol className="space-y-3 lg:col-span-6">
+        <ol className="hidden space-y-3 lg:col-span-6 lg:block">
           <HeroStep n="1" who="Hostelero" title="Publica una necesidad">
             «Bebidas para terraza». Entra en el matching de su punto y categoría.
           </HeroStep>
           <HeroStep n="2" who="Hostelero" title="Marca interés">
-            Ve el escaparate. El teléfono de ambos sigue oculto.
+            Compara ofertas por condiciones, sin ver marcas. El teléfono de ambos sigue oculto.
           </HeroStep>
           <HeroStep n="3" who="Distribuidor" title="Acepta y aparecen los contactos">
-            Paga 1 crédito — o 0 si tiene vitrina. Entonces sí: móvil y email.
+            Paga 1 crédito, o 0 si tiene vitrina. Entonces se ven nombres, móvil y email.
           </HeroStep>
         </ol>
       </div>
@@ -104,10 +123,11 @@ function HeroStep({ n, who, title, children }: { n: string; who: string; title: 
   );
 }
 
-function Demo() {
+function Demo({ role, onRole }: { role: DemoRole; onRole: (role: DemoRole) => void }) {
   const ref = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
   const [reduced, setReduced] = useState(false);
+  const steps = scenesFor(role).length;
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -165,24 +185,36 @@ function Demo() {
     };
   }, []);
 
+  const sectionTop = () => {
+    const el = ref.current;
+    return el ? el.getBoundingClientRect().top + window.scrollY : 0;
+  };
+
+  const jump = (step: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const pin = 64;
+    const total = el.offsetHeight - window.innerHeight + pin;
+    window.scrollTo({ top: sectionTop() - pin + progressForStep(step, steps) * total });
+  };
+
+  const changeRole = (next: DemoRole) => {
+    if (next === role) return;
+    onRole(next);
+    if (ref.current && ref.current.getBoundingClientRect().top < 64) {
+      window.scrollTo({ top: sectionTop() - 64 });
+    }
+    requestAnimationFrame(() => window.dispatchEvent(new Event("scroll")));
+  };
+
+  // ~85 vh de scroll por paso: el vídeo de un rol se ve en 4–5 gestos de pulgar.
+  const height = reduced ? `${steps * 60 + 100}vh` : `${steps * 85 + 100}vh`;
+
   return (
-    <section id="como" ref={ref} className={`relative bg-surface-low ${reduced ? "h-[420vh]" : "h-[2100vh]"}`}>
-      <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col overflow-hidden">
-        <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-5 py-3 md:px-8 md:py-4">
-          <div className="mb-3 flex shrink-0 flex-wrap items-end justify-between gap-2">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Cómo funciona · esto es un vídeo</p>
-              <h2 className="mt-1 font-serif text-2xl font-bold tracking-tight md:text-3xl">
-                El mismo flujo de la app.
-              </h2>
-            </div>
-            <p className="max-w-sm text-sm text-muted">
-              Desplaza para avanzar. Sube para rebobinar. Cada pantalla sube desde abajo.
-            </p>
-          </div>
-          <div className="min-h-0 flex-1">
-            <DemoApp progress={progress} />
-          </div>
+    <section id="como" ref={ref} className="relative scroll-mt-16 bg-surface-low" style={{ height }}>
+      <div className="sticky top-16 flex h-[calc(100svh-4rem)] flex-col overflow-hidden">
+        <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 py-3 md:px-8 md:py-6">
+          <DemoApp progress={progress} role={role} onRole={changeRole} onJump={jump} />
         </div>
       </div>
     </section>
@@ -282,6 +314,9 @@ function Faq() {
         <div className="mt-10 divide-y divide-line border-y border-line">
           <Item q="¿Hostely vende productos?">
             No. Es un marketplace de contacto. El contrato de suministro lo cierran hostelero y distribuidor.
+          </Item>
+          <Item q="¿Por qué no veo el nombre del distribuidor?">
+            Para que elijas por lo que ofrece (días de reparto, pedido mínimo, plazos, valoración) y no por la marca. Lo ves en cuanto acepta tu solicitud. Puedes pedir contacto a 3 distribuidores por necesidad.
           </Item>
           <Item q="¿Puedo llamar sin conectar?">
             No está pensado. El teléfono no se muestra hasta aceptar la conexión, ni en la vitrina destacada.

@@ -230,7 +230,7 @@ export function OpportunityDetailPage() {
                       <h4 className="text-sm font-semibold text-ink">{need.title || need.category.name}</h4>
                       <p className="mt-1 text-sm text-muted">{need.category.name}</p>
                       {need.description && <p className="mt-1 text-sm text-muted">{need.description}</p>}
-                      <NeedQualifiers need={need} />
+                      <NeedQualifiers need={need} detail />
                     </div>
                   </div>
                 ))}

@@ -59,6 +59,20 @@ public class Need {
     @Column(name = "switch_reason", length = 32)
     private SwitchReason switchReason;
 
+    @Column(name = "volume_amount")
+    private Integer volumeAmount;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "volume_unit", length = 16)
+    private VolumeUnit volumeUnit;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "delivery_frequency", length = 16)
+    private DeliveryFrequency deliveryFrequency;
+
+    @Column(length = 300)
+    private String products;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -151,6 +165,35 @@ public class Need {
 
     public void setSwitchReason(SwitchReason switchReason) {
         this.switchReason = switchReason;
+    }
+
+    public Integer getVolumeAmount() {
+        return volumeAmount;
+    }
+
+    public VolumeUnit getVolumeUnit() {
+        return volumeUnit;
+    }
+
+    public void setVolume(Integer amount, VolumeUnit unit) {
+        this.volumeAmount = amount;
+        this.volumeUnit = unit;
+    }
+
+    public DeliveryFrequency getDeliveryFrequency() {
+        return deliveryFrequency;
+    }
+
+    public void setDeliveryFrequency(DeliveryFrequency deliveryFrequency) {
+        this.deliveryFrequency = deliveryFrequency;
+    }
+
+    public String getProducts() {
+        return products;
+    }
+
+    public void setProducts(String products) {
+        this.products = products;
     }
 
     public boolean isEffectivelyActive() {

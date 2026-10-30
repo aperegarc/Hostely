@@ -145,7 +145,8 @@ class PromotionAndProfileTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.adDurationDays").value(7));
 
         JsonNode feedItem = findById(getJson(hosteleroToken, "/api/v1/hostelries/me/promotions"), promotionId);
-        assertThat(feedItem.get("companyName").asText()).isEqualTo("Distribuciones Atlantico");
+        // Not connected yet: the ad shows what is on offer, not who offers it.
+        assertThat(feedItem.get("companyName").asText()).startsWith("Distribuidor de ").doesNotContain("Atlantico");
         assertThat(feedItem.get("headline").asText()).isEqualTo("Cerveza de temporada");
         assertThat(feedItem.has("phone")).isFalse();
         assertThat(feedItem.has("email")).isFalse();

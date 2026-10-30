@@ -76,7 +76,7 @@ export function AdsPage() {
   return (
     <Page
       title="Vitrina destacada"
-      subtitle={`Los hosteleros de tu zona ven la oferta (foto, titular y texto), no tu teléfono ni email. Si te piden contacto durante estos ${days} días, aceptar la conexión no gasta el crédito de 1 cliente: ya está incluido en la vitrina.`}
+      subtitle={`Los hosteleros de tu zona ven la oferta (foto, titular y texto), no tu nombre, teléfono ni email: no pongas tu marca ni tu logo en la foto. Si te piden contacto durante estos ${days} días, aceptar la conexión no gasta el crédito de 1 cliente: ya está incluido en la vitrina.`}
     >
       <Card>
         <p className="text-sm text-muted">

@@ -316,7 +316,7 @@ def main():
                 blocked += 1
             else:
                 stats["errors"].append(f"interest {h['name']}: {status} {body}")
-        names = ", ".join(m["distributor"]["companyName"] for m in matches)
+        names = ", ".join(m["distributor"].get("companyName") or m["distributor"].get("alias", "?") for m in matches)
         text = f"Me salen {len(matches)} proveedores ({names}). Pido contacto a {asked}."
         if blocked:
             text += f" La app no me deja pedir a {blocked} más: tope de proveedores a la vez."

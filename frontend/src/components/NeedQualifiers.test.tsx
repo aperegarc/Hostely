@@ -15,4 +15,16 @@ describe("NeedQualifiers", () => {
     expect(screen.getByText("300–1.000 €/mes")).toBeInTheDocument();
     expect(screen.getByText("Busco mejor precio")).toBeInTheDocument();
   });
+
+  it("tells the distributor the order size and how complete the lead is", () => {
+    render(
+      <NeedQualifiers
+        detail
+        need={need({ urgency: "NOW", volumeAmount: 20, volumeUnit: "BOXES", deliveryFrequency: "TWICE_WEEK", products: "Estrella Galicia" })}
+      />,
+    );
+    expect(screen.getByText("20 cajas por reparto · ≈ 174 cajas/mes")).toBeInTheDocument();
+    expect(screen.getByText("Estrella Galicia")).toBeInTheDocument();
+    expect(screen.getByText("Pedido detallado: 4 de 6 datos")).toBeInTheDocument();
+  });
 });

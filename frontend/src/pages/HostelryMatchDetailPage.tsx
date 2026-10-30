@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { distributorName } from "../lib/labels";
 import { Link, useParams } from "react-router-dom";
 import { api, errorMessage } from "../api/client";
 import type { HostelryMatch } from "../api/types";
@@ -78,7 +79,7 @@ export function HostelryMatchDetailPage() {
               </div>
               <div>
                 <h1 className="font-serif text-2xl font-bold tracking-tight text-ink md:text-[28px] md:leading-9">
-                  {distributor.companyName}
+                  {distributorName(distributor)}
                 </h1>
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
                   <RatingMini rating={distributor.rating} />

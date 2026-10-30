@@ -18,10 +18,15 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.UuidGenerator;
 
+import java.time.DayOfWeek;
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "distributors")
@@ -64,6 +69,17 @@ public class Distributor {
 
     @Column(name = "commercial_description", length = 1000)
     private String commercialDescription;
+
+    /** Comma-separated {@link DayOfWeek} names, e.g. "MONDAY,THURSDAY". */
+    @Column(name = "delivery_days", length = 64)
+    private String deliveryDays;
+
+    @Column(name = "min_order_euros")
+    private Integer minOrderEuros;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "lead_time", length = 16)
+    private LeadTime leadTime;
 
     @Column(name = "catalog_pdf_storage_key", length = 80)
     private String catalogPdfStorageKey;
@@ -248,6 +264,35 @@ public class Distributor {
 
     public void setIntroBody(String introBody) {
         this.introBody = introBody;
+    }
+
+    public List<DayOfWeek> getDeliveryDays() {
+        if (deliveryDays == null || deliveryDays.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(deliveryDays.split(",")).map(DayOfWeek::valueOf).sorted().toList();
+    }
+
+    public void setDeliveryDays(Collection<DayOfWeek> days) {
+        this.deliveryDays = days == null || days.isEmpty()
+                ? null
+                : days.stream().distinct().sorted().map(DayOfWeek::name).collect(Collectors.joining(","));
+    }
+
+    public Integer getMinOrderEuros() {
+        return minOrderEuros;
+    }
+
+    public void setMinOrderEuros(Integer minOrderEuros) {
+        this.minOrderEuros = minOrderEuros;
+    }
+
+    public LeadTime getLeadTime() {
+        return leadTime;
+    }
+
+    public void setLeadTime(LeadTime leadTime) {
+        this.leadTime = leadTime;
     }
 
     public boolean hasCatalogPdf() {

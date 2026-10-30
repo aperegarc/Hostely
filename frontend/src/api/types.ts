@@ -68,11 +68,19 @@ export interface DistributorResponse {
   status: string;
   categories: CatalogItem[];
   establishmentTypes: CatalogItem[];
+  deliveryDays?: DayOfWeek[];
+  minOrderEuros?: number | null;
+  leadTime?: LeadTime | null;
 }
+
+export type DayOfWeek = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+export type LeadTime = "SAME_DAY" | "NEXT_DAY" | "TWO_THREE_DAYS" | "WEEKLY";
 
 export interface DistributorPublic {
   id: string;
-  companyName: string;
+  /** Solo llega con la conexión aceptada. Antes, el hostelero ve `alias`. */
+  companyName?: string | null;
+  alias?: string | null;
   commercialDescription?: string | null;
   city?: string | null;
   province?: string | null;
@@ -80,6 +88,9 @@ export interface DistributorPublic {
   establishmentTypes: CatalogItem[];
   coverageAreaNames: string[];
   products: ProductItem[];
+  deliveryDays?: DayOfWeek[];
+  minOrderEuros?: number | null;
+  leadTime?: LeadTime | null;
   catalogPdfPublic: boolean;
   catalogAvailable: boolean;
   catalogOriginalName?: string | null;
@@ -92,6 +103,8 @@ export interface DistributorPublic {
 export type NeedUrgency = "NOW" | "THIS_MONTH" | "EXPLORING";
 export type MonthlySpend = "UNDER_300" | "FROM_300_TO_1000" | "FROM_1000_TO_3000" | "OVER_3000";
 export type SwitchReason = "NEW_OPENING" | "PRICE" | "SERVICE" | "MORE_OPTIONS" | "OTHER";
+export type VolumeUnit = "KG" | "LITERS" | "UNITS" | "BOXES" | "KEGS";
+export type DeliveryFrequency = "DAILY" | "TWICE_WEEK" | "WEEKLY" | "BIWEEKLY" | "MONTHLY";
 
 export interface NeedResponse {
   id: string;
@@ -103,6 +116,10 @@ export interface NeedResponse {
   urgency?: NeedUrgency | null;
   monthlySpend?: MonthlySpend | null;
   switchReason?: SwitchReason | null;
+  volumeAmount?: number | null;
+  volumeUnit?: VolumeUnit | null;
+  deliveryFrequency?: DeliveryFrequency | null;
+  products?: string | null;
 }
 
 export interface GeoPolygon {

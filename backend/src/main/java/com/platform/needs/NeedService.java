@@ -105,6 +105,12 @@ public class NeedService {
         need.setUrgency(request.urgency());
         need.setMonthlySpend(request.monthlySpend());
         need.setSwitchReason(request.switchReason());
+        if ((request.volumeAmount() == null) != (request.volumeUnit() == null)) {
+            throw DomainException.badRequest("Indica la cantidad y su unidad, o deja las dos en blanco");
+        }
+        need.setVolume(request.volumeAmount(), request.volumeUnit());
+        need.setDeliveryFrequency(request.deliveryFrequency());
+        need.setProducts(blankToNull(request.products()));
     }
 
     private Need requireOwned(UUID userId, UUID needId) {

@@ -122,6 +122,20 @@ public class AppProperties {
          */
         private int maxConnectionsPerHostelry = 5;
 
+        /**
+         * How many distributors a hostelero can ask for contact on the same need. Without it a
+         * hostelero could tap every supplier and they would all pay for the same client.
+         */
+        private int maxConnectionsPerNeed = 3;
+
+        public int getMaxConnectionsPerNeed() {
+            return maxConnectionsPerNeed;
+        }
+
+        public void setMaxConnectionsPerNeed(int maxConnectionsPerNeed) {
+            this.maxConnectionsPerNeed = maxConnectionsPerNeed;
+        }
+
         public int getMaxConnectionsPerHostelry() {
             return maxConnectionsPerHostelry;
         }

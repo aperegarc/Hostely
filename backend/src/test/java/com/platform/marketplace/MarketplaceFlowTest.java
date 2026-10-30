@@ -120,7 +120,10 @@ class MarketplaceFlowTest extends AbstractIntegrationTest {
         );
         assertThat(grouped.get("needs").size()).isEqualTo(2);
         assertThat(grouped.get("interested").asBoolean()).isFalse();
-        assertThat(grouped.get("distributor").get("catalogAvailable").asBoolean()).isTrue();
+        // Before the connection the distributor is anonymous: no name, contact or branded catalogue.
+        assertThat(grouped.get("distributor").get("catalogAvailable").asBoolean()).isFalse();
+        assertThat(grouped.get("distributor").has("companyName")).isFalse();
+        assertThat(grouped.get("distributor").get("alias").asText()).startsWith("Distribuidor de ");
         assertThat(grouped.get("distributor").has("phone")).isFalse();
         assertThat(grouped.get("distributor").has("email")).isFalse();
         String matchId = grouped.get("id").asText();
@@ -142,7 +145,7 @@ class MarketplaceFlowTest extends AbstractIntegrationTest {
 
         mockMvc.perform(get("/api/v1/distributors/" + distributorId + "/catalog")
                         .header("Authorization", "Bearer " + hosteleroToken))
-                .andExpect(status().isOk());
+                .andExpect(status().isForbidden());
 
         mockMvc.perform(post("/api/v1/leads/" + matchId + "/unlock")
                         .header("Authorization", "Bearer " + distributorToken))
@@ -241,7 +244,12 @@ class MarketplaceFlowTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.connectionAccepted").value(true))
                 .andExpect(jsonPath("$.distributor.phone").value("986000111"))
-                .andExpect(jsonPath("$.distributor.email").value("ventas@atlantico.example"));
+                .andExpect(jsonPath("$.distributor.email").value("ventas@atlantico.example"))
+                .andExpect(jsonPath("$.distributor.companyName").value("Distribuciones Atlantico"))
+                .andExpect(jsonPath("$.distributor.catalogAvailable").value(true));
+        mockMvc.perform(get("/api/v1/distributors/" + distributorId + "/catalog")
+                        .header("Authorization", "Bearer " + hosteleroToken))
+                .andExpect(status().isOk());
 
         mockMvc.perform(post("/api/v1/distributor/opportunities/" + matchId + "/introduce")
                         .header("Authorization", "Bearer " + distributorToken))

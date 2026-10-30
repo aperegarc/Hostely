@@ -16,7 +16,7 @@ export function CookieNotice() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-20 z-[60] px-4 pb-4 md:bottom-0 md:px-6">
+    <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[45] px-4 pb-3 md:bottom-0 md:px-6 md:pb-4">
       <div className="mx-auto flex max-w-4xl flex-col gap-4 rounded-xl border border-line bg-surface p-4 shadow-soft md:flex-row md:items-center md:p-5">
         <div className="flex items-start gap-3">
           <Icon name="cookie" className="mt-0.5 shrink-0 text-primary" />

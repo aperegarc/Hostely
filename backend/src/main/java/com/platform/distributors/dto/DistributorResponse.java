@@ -3,7 +3,9 @@ package com.platform.distributors.dto;
 import com.platform.catalog.dto.CatalogItemResponse;
 import com.platform.distributors.Distributor;
 import com.platform.distributors.DistributorStatus;
+import com.platform.distributors.LeadTime;
 
+import java.time.DayOfWeek;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,7 +26,10 @@ public record DistributorResponse(
         String catalogOriginalName,
         DistributorStatus status,
         List<CatalogItemResponse> categories,
-        List<CatalogItemResponse> establishmentTypes
+        List<CatalogItemResponse> establishmentTypes,
+        List<DayOfWeek> deliveryDays,
+        Integer minOrderEuros,
+        LeadTime leadTime
 ) {
     public static DistributorResponse from(Distributor distributor) {
         return new DistributorResponse(
@@ -44,7 +49,10 @@ public record DistributorResponse(
                 distributor.getCatalogPdfOriginalName(),
                 distributor.getStatus(),
                 distributor.getCategories().stream().map(CatalogItemResponse::from).toList(),
-                distributor.getEstablishmentTypes().stream().map(CatalogItemResponse::from).toList()
+                distributor.getEstablishmentTypes().stream().map(CatalogItemResponse::from).toList(),
+                distributor.getDeliveryDays(),
+                distributor.getMinOrderEuros(),
+                distributor.getLeadTime()
         );
     }
 }

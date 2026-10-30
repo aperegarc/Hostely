@@ -98,6 +98,9 @@ export function errorMessage(err: unknown, fallback: string): string {
   if (err.body?.code === "HOSTELERO_NOT_INTERESTED") {
     return "El hostelero aún no ha mostrado interés. No gastes créditos en un contacto frío.";
   }
+  if (err.body?.code === "NEED_INTEREST_LIMIT_REACHED") {
+    return "Ya has pedido contacto a 3 proveedores para esta necesidad. Espera a que respondan: así cada uno sabe que compite con pocos.";
+  }
   if (err.body?.code === "INTEREST_LIMIT_REACHED") {
     return "Ya estás en contacto con el máximo de proveedores. Cierra una necesidad cubierta para pedir más.";
   }

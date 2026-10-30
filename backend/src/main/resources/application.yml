@@ -45,6 +45,7 @@ app:
     welcome: ${CREDITS_WELCOME:3}
   leads:
     max-connections-per-hostelry: ${LEADS_MAX_CONNECTIONS:5}
+    max-connections-per-need: ${LEADS_MAX_CONNECTIONS_PER_NEED:3}
   ads:
     credit-cost: ${ADS_CREDIT_COST:10}
     duration-days: ${ADS_DURATION_DAYS:7}

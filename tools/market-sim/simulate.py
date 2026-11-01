@@ -86,6 +86,28 @@ DISTRIBUTORS = [
     },
 ]
 
+# How each distributor delivers: what a hostelero compares before knowing who it is.
+DELIVERY_TERMS = {
+    "cafes_rias": {"deliveryDays": ["MONDAY", "THURSDAY"], "minOrderEuros": 60, "leadTime": "NEXT_DAY"},
+    "cafe_atlantico": {"deliveryDays": ["WEDNESDAY"], "minOrderEuros": 0, "leadTime": "WEEKLY"},
+    "bebidas_lerez": {"deliveryDays": ["MONDAY", "WEDNESDAY", "FRIDAY"], "minOrderEuros": 150, "leadTime": "NEXT_DAY"},
+    "frescos_arousa": {"deliveryDays": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"],
+                       "minOrderEuros": 100, "leadTime": "SAME_DAY"},
+    "hixiene": {"deliveryDays": ["TUESDAY"], "minOrderEuros": 0, "leadTime": "TWO_THREE_DAYS"},
+}
+
+# Typical order per delivery for a need, by category and spend band: (amount, unit, frequency).
+def order_volume(code, spend):
+    big = spend in ("FROM_1000_TO_3000", "OVER_3000")
+    if code == "BEBIDAS":
+        return (30 if big else 10, "BOXES", "TWICE_WEEK" if big else "WEEKLY")
+    if code == "CAFES_INFUSIONES":
+        return (12 if big else 5, "KG", "WEEKLY")
+    if code == "FRESCOS":
+        return (40 if big else 15, "KG", "DAILY" if big else "TWICE_WEEK")
+    return (20 if big else 6, "UNITS", "BIWEEKLY")
+
+
 HOSTELEROS = [
     {
         "key": "peirao", "name": "Bar O Peirao", "type": "BAR", "city": "Vigo", "lat": 42.2406, "lng": -8.7207,
@@ -270,6 +292,7 @@ def main():
             "email": d["email"], "city": "Pontevedra", "province": "Pontevedra", "acceptingOpportunities": True,
             "categoryIds": [categories[c] for c in d["categories"]], "establishmentTypeIds": [types[t] for t in d["types"]],
             "commercialDescription": d["voice"],
+            **DELIVERY_TERMS.get(d["key"], {}),
         })
         d["id"] = profile["id"]
         d["api"].ok("POST", "/distributor/coverage", {
@@ -293,8 +316,11 @@ def main():
         })
         h["needs_ids"] = []
         for code, title, urgency, spend, reason in h["needs"]:
+            amount, unit, frequency = order_volume(code, spend)
             need = h["api"].ok("POST", "/needs", {"categoryId": categories[code], "title": title, "urgency": urgency,
-                                                  "monthlySpend": spend, "switchReason": reason})
+                                                  "monthlySpend": spend, "switchReason": reason,
+                                                  "volumeAmount": amount, "volumeUnit": unit,
+                                                  "deliveryFrequency": frequency})
             h["api"].ok("POST", f"/needs/{need['id']}/activate")
             h["needs_ids"].append(need["id"])
         say(h["name"], f"{h['voice']} Publico {len(h['needs'])} necesidad(es).")
@@ -312,14 +338,14 @@ def main():
             status, body = h["api"].call("POST", f"/hostelries/me/matches/{m['id']}/interest")
             if status < 400:
                 asked += 1
-            elif body.get("code") == "INTEREST_LIMIT_REACHED":
+            elif body.get("code") in ("INTEREST_LIMIT_REACHED", "NEED_INTEREST_LIMIT_REACHED"):
                 blocked += 1
             else:
                 stats["errors"].append(f"interest {h['name']}: {status} {body}")
         names = ", ".join(m["distributor"].get("companyName") or m["distributor"].get("alias", "?") for m in matches)
         text = f"Me salen {len(matches)} proveedores ({names}). Pido contacto a {asked}."
         if blocked:
-            text += f" La app no me deja pedir a {blocked} más: tope de proveedores a la vez."
+            text += f" La app no me deja pedir a {blocked} más: tope de proveedores por necesidad."
         say(h["name"], text)
         h["asked"] = asked
 

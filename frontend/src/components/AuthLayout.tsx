@@ -14,15 +14,15 @@ export function AuthLayout({
   if (variant === "login") {
     return (
       <div className="flex min-h-screen flex-col bg-paper md:flex-row">
-        <div className="flex flex-1 flex-col justify-center px-8 py-12 md:p-16 lg:px-24">
-          <div className="mb-12">
+        <div className="flex flex-col justify-center px-6 pb-0 pt-8 md:flex-1 md:p-16 lg:px-24">
+          <div className="md:mb-12">
             <BrandMark to="/" className="h-12 w-auto max-w-[16rem] object-contain object-left" />
             <div className="mt-4 h-1 w-12 rounded-full bg-primary" />
           </div>
-          <h2 className="mb-10 max-w-lg font-serif text-2xl font-semibold text-ink">
+          <h2 className="mb-10 hidden max-w-lg font-serif text-2xl font-semibold text-ink md:block">
             La herramienta definitiva para el profesional de la hostelería en Galicia.
           </h2>
-          <ul className="flex max-w-lg flex-col gap-8">
+          <ul className="hidden max-w-lg flex-col gap-8 md:flex">
             <ValueLine icon="check_circle" title="Hostelero gratis">
               Acceso al directorio de proveedores de tu zona, sin costes ocultos ni comisiones.
             </ValueLine>
@@ -33,12 +33,12 @@ export function AuthLayout({
               Una red pensada para profesionales de la hostelería gallega.
             </ValueLine>
           </ul>
-          <Link className="mt-10 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline" to="/">
+          <Link className="mt-10 hidden items-center gap-1 md:inline-flex text-sm font-semibold text-primary hover:underline" to="/">
             Ver la web
             <Icon name="arrow_outward" className="text-lg" />
           </Link>
         </div>
-        <div className="relative flex flex-1 flex-col items-center justify-center px-6 py-12 md:p-16 lg:p-24">
+        <div className="relative flex flex-1 flex-col items-center px-6 py-8 md:justify-center md:p-16 lg:p-24">
           <div className="pointer-events-none absolute inset-0 bg-surface-low opacity-50 md:hidden" />
           <div className="relative z-10 w-full max-w-[420px]">
             {children}
@@ -51,18 +51,18 @@ export function AuthLayout({
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-paper px-5 py-10 md:px-8">
-      <main className="mx-auto grid w-full max-w-6xl items-center gap-10 md:grid-cols-2 md:gap-16">
+      <main className="mx-auto grid w-full max-w-6xl items-center gap-6 md:grid-cols-2 md:gap-16">
         <div className="flex flex-col gap-6">
           <div>
             <BrandMark to="/" className="mb-6 h-12 w-auto max-w-[16rem] object-contain object-left" />
             <h1 className="font-serif text-3xl font-bold tracking-tight text-primary md:text-[28px] md:leading-9">
               Únete a Hostely
             </h1>
-            <p className="mt-3 text-lg text-muted">
+            <p className="mt-3 text-base text-muted md:text-lg">
               La red profesional para la hostelería gallega. Conecta directamente, sin intermediarios.
             </p>
           </div>
-          <div className="flex flex-col gap-4">
+          <div className="hidden flex-col gap-4 md:flex">
             <ValuePoint icon="restaurant" title="Hostelero: Encuentra proveedores de tu zona. Es gratis.">
               Accede a un catálogo local de confianza pensado para el día a día del negocio.
             </ValuePoint>

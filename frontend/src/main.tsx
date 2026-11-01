@@ -4,6 +4,11 @@ import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
 import { AuthProvider } from "./auth/AuthContext";
 import { CookieNotice } from "./components/CookieNotice";
+// Fuentes servidas desde nuestro dominio: ningún tercero ve la IP del visitante.
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource-variable/source-serif-4/opsz.css";
 import "./index.css";
 
 createRoot(document.getElementById("root")!).render(

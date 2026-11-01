@@ -23,7 +23,7 @@
   --color-danger-bg: #fef2f2;
   --color-danger: #b91c1c;
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
+  --font-serif: "Source Serif 4 Variable", ui-serif, Georgia, serif;
   --shadow-soft: 0 1px 2px rgb(28 25 23 / 6%);
   --radius-lg: 1rem;
   --radius-md: 0.75rem;
@@ -44,6 +44,15 @@ body {
 
 a {
   color: inherit;
+}
+
+/* Solo los iconos que usa la app (ver src/icons.json y `npm run icons`). */
+@font-face {
+  font-family: "Material Symbols Outlined";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("/fonts/material-symbols-outlined.woff2") format("woff2");
 }
 
 .material-symbols-outlined {

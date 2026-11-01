@@ -1,6 +1,9 @@
 package com.platform;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.platform.support.AbstractIntegrationTest;
+import com.platform.support.AuthSupport;
+import com.platform.users.Role;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -19,6 +22,9 @@ class ProductionReadinessTest extends AbstractIntegrationTest {
 
     @Autowired
     MockMvc mockMvc;
+
+    @Autowired
+    ObjectMapper objectMapper;
 
     @Test
     void healthEndpointIsPublicAndHidesDetails() throws Exception {
@@ -41,5 +47,15 @@ class ProductionReadinessTest extends AbstractIntegrationTest {
                         .content("{\"token\":\"no-existe\",\"password\":\"NuevaClave-2026\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("El enlace no es válido o ha caducado. Pide uno nuevo."));
+    }
+
+    @Test
+    void unknownRoutesAreNotFoundInsteadOfServerErrors() throws Exception {
+        // Bots probando rutas no deben contar como errores del servidor ni disparar alertas.
+        String token = AuthSupport.registerAndToken(
+                mockMvc, objectMapper, AuthSupport.uniqueEmail("ruta"), Role.HOSTELER);
+        mockMvc.perform(get("/api/v1/no-existe").header("Authorization", "Bearer " + token))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
 }

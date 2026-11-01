@@ -322,8 +322,8 @@ function CookiesDoc() {
       <Ul
         items={[
           <span key="fonts">
-            <strong>Google Fonts</strong> (fonts.googleapis.com / fonts.gstatic.com): carga Inter y Source Serif 4, y
-            los iconos Material. No es analítica. Google puede ver tu IP. No usamos Google Analytics ni anuncios.
+            <strong>Tipografías e iconos</strong>: se sirven desde nuestro propio servidor. No los pedimos a Google ni a
+            otro tercero. No usamos Google Analytics ni anuncios.
           </span>,
           <span key="osm">
             <strong>OpenStreetMap</strong>: al editar el mapa de zona o la ubicación del local se piden teselas a

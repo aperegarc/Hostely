@@ -31,7 +31,7 @@ Esto no sustituye a un abogado. Es la lista de trabajo para un lanzamiento comer
 - Límites de subida (imágenes 5 MB, PDF 10 MB) y de correo (50 destinatarios/lote + rate limit).
 - Páginas legales enlazadas desde registro y pie (`/legal/aviso`, `/legal/privacidad`, `/legal/terminos`, `/legal/cookies`).
 - Inventario real de almacenamiento: cookie de sesión `hostely_session` (HttpOnly, técnica) y `hostely.cookieNotice` en localStorage para no repetir el aviso.
-- Aviso de cookies informativo (técnicas). Google Fonts y teselas de OpenStreetMap son recursos de terceros (pueden ver la IP); no hay Google Analytics ni publicidad.
+- Aviso de cookies informativo (técnicas). Las fuentes y los iconos se sirven desde el propio dominio (sin Google Fonts). Las teselas de OpenStreetMap son el único recurso de terceros (pueden ver la IP); no hay Google Analytics ni publicidad.
 
 ## Lo que sigue pendiente para “app publicada”
 

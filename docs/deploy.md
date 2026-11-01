@@ -55,6 +55,15 @@ curl -I https://hostely.es                            # 200
 
 Entra con `ADMIN_BOOTSTRAP_EMAIL` y, después, borra `ADMIN_BOOTSTRAP_PASSWORD` de `.env.prod`.
 
+### Vigilancia (10 minutos, una vez)
+
+1. `OPS_ALERT_EMAIL=tu@correo` en `.env.prod`. Recibirás:
+   - **un correo por error grave** (un 500 o una tarea programada que falla), como mucho uno cada 15 min;
+   - **el resumen de las 8:00**: altas, contactos, packs, reportes sin revisar, errores, última copia, copia
+     externa y disco libre. Si dice «todo en orden», ese día no tienes que hacer nada.
+2. Crea un monitor gratuito en UptimeRobot o Better Stack contra `https://hostely.es/healthz` cada 5 min.
+   Te avisa si la web entera se cae (cuando la app ya no puede mandar correos).
+
 ## 4. Stripe
 
 1. Producto: no hace falta crearlo, Checkout usa el precio de cada pack.
@@ -75,12 +84,18 @@ construye las imágenes en cada push.
 ## 6. Copias de seguridad
 
 El servicio `backup` deja cada noche en `./backups` un volcado de la base de datos y un `.tar.gz` de las fotos y PDF,
-y borra los de más de `BACKUP_KEEP_DAYS`. **Cópialos fuera del servidor**, por ejemplo con un cron:
+y borra los de más de `BACKUP_KEEP_DAYS`. Una hora después, el servicio `offsite` los copia fuera del servidor con
+rclone (`OFFSITE_REMOTE` y `RCLONE_CONFIG_OFFSITE_*` en `.env.prod`; sirve una Storage Box, S3, B2…) y borra allí
+los de más de `OFFSITE_KEEP_DAYS`. El resumen diario avisa si la copia local o la externa se quedan viejas.
+
+Comprobar que la copia externa funciona:
 
 ```bash
-rsync -a /root/Hostely/backups/ u123456@u123456.your-storagebox.de:hostely/
+docker compose -f docker-compose.prod.yml logs offsite --tail 5
+docker compose -f docker-compose.prod.yml run --rm --entrypoint rclone offsite ls offsite:hostely
 ```
 
+**Ensaya la restauración una vez al mes** (en tu PC o en un servidor de pruebas, nunca encima de producción).
 Restaurar la base de datos:
 
 ```bash

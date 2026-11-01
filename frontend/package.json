@@ -8,9 +8,12 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "icons": "node scripts/icons.ts"
   },
   "dependencies": {
+    "@fontsource-variable/source-serif-4": "^5.2.5",
+    "@fontsource/inter": "^5.2.5",
     "leaflet": "^1.9.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

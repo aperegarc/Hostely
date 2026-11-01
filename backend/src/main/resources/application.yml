@@ -46,6 +46,11 @@ app:
   leads:
     max-connections-per-hostelry: ${LEADS_MAX_CONNECTIONS:5}
     max-connections-per-need: ${LEADS_MAX_CONNECTIONS_PER_NEED:3}
+  ops:
+    alert-email: ${OPS_ALERT_EMAIL:}
+    backups-dir: ${OPS_BACKUPS_DIR:}
+    error-cooldown-minutes: ${OPS_ERROR_COOLDOWN_MINUTES:15}
+    daily-report-cron: ${OPS_DAILY_REPORT_CRON:0 0 8 * * *}
   ads:
     credit-cost: ${ADS_CREDIT_COST:10}
     duration-days: ${ADS_DURATION_DAYS:7}

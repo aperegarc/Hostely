@@ -17,6 +17,7 @@ public class AppProperties {
     private final Geo geo = new Geo();
     private final Stripe stripe = new Stripe();
     private final Leads leads = new Leads();
+    private final Ops ops = new Ops();
 
     public String getDisplayName() {
         return displayName;
@@ -66,6 +67,10 @@ public class AppProperties {
         return stripe;
     }
 
+    public Ops getOps() {
+        return ops;
+    }
+
     public Leads getLeads() {
         return leads;
     }
@@ -112,6 +117,49 @@ public class AppProperties {
 
         public void setWelcome(int welcome) {
             this.welcome = welcome;
+        }
+    }
+
+    /** Alertas al dueño de la plataforma: errores graves y un resumen diario. */
+    public static class Ops {
+        /** Destino de las alertas. Vacío = desactivadas. */
+        private String alertEmail = "";
+        /** Carpeta donde el contenedor de copias deja los volcados (montada en solo lectura). */
+        private String backupsDir = "";
+        /** Mínimo entre dos correos de error, para no inundar el buzón. */
+        private int errorCooldownMinutes = 15;
+        private String dailyReportCron = "0 0 8 * * *";
+
+        public String getAlertEmail() {
+            return alertEmail;
+        }
+
+        public void setAlertEmail(String alertEmail) {
+            this.alertEmail = alertEmail;
+        }
+
+        public String getBackupsDir() {
+            return backupsDir;
+        }
+
+        public void setBackupsDir(String backupsDir) {
+            this.backupsDir = backupsDir;
+        }
+
+        public int getErrorCooldownMinutes() {
+            return errorCooldownMinutes;
+        }
+
+        public void setErrorCooldownMinutes(int errorCooldownMinutes) {
+            this.errorCooldownMinutes = errorCooldownMinutes;
+        }
+
+        public String getDailyReportCron() {
+            return dailyReportCron;
+        }
+
+        public void setDailyReportCron(String dailyReportCron) {
+            this.dailyReportCron = dailyReportCron;
         }
     }
 

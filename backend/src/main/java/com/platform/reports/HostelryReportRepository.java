@@ -19,4 +19,6 @@ public interface HostelryReportRepository extends JpaRepository<HostelryReport, 
     List<HostelryReport> findAllByOrderByCreatedAtDesc();
 
     boolean existsByMatchId(UUID matchId);
+
+    long countByStatus(HostelryReportStatus status);
 }

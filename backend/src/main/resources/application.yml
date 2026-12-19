@@ -71,6 +71,7 @@ app:
     trust-forwarded-for: ${TRUST_FORWARDED_FOR:false}
     open-api-enabled: ${SPRINGDOC_ENABLED:true}
     email-verification-required: ${EMAIL_VERIFICATION_REQUIRED:true}
+    registration-enabled: ${REGISTRATION_ENABLED:true}
     cookie-secure: ${COOKIE_SECURE:false}
     cookie-name: ${AUTH_COOKIE_NAME:hostely_session}
     public-url: ${APP_PUBLIC_URL:http://localhost:5173}

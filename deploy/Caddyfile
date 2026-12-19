@@ -22,7 +22,7 @@
 	# Para el vigilante externo (UptimeRobot, Better Stack…): solo responde {"status":"UP"} o un error.
 	handle /healthz {
 		rewrite * /actuator/health
-		reverse_proxy api:8080
+		reverse_proxy {$API_UPSTREAM:api:8080}
 	}
 
 	# Health checks, metrics and API docs stay inside the Docker network.
@@ -36,7 +36,7 @@
 			max_size 12MB
 		}
 		# Caddy replaces any client-sent X-Forwarded-For with the real client IP (no trusted_proxies set).
-		reverse_proxy api:8080
+		reverse_proxy {$API_UPSTREAM:api:8080}
 	}
 
 	handle {

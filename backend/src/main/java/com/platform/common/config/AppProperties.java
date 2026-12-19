@@ -298,6 +298,8 @@ public class AppProperties {
         private boolean trustForwardedFor = false;
         private boolean openApiEnabled = true;
         private boolean emailVerificationRequired = true;
+        /** false en la demo pública: nadie puede crear cuentas ni dejar datos reales. */
+        private boolean registrationEnabled = true;
         private boolean cookieSecure = false;
         private String cookieName = "hostely_session";
         private String publicUrl = "http://localhost:5173";
@@ -336,6 +338,14 @@ public class AppProperties {
 
         public boolean isEmailVerificationRequired() {
             return emailVerificationRequired;
+        }
+
+        public boolean isRegistrationEnabled() {
+            return registrationEnabled;
+        }
+
+        public void setRegistrationEnabled(boolean registrationEnabled) {
+            this.registrationEnabled = registrationEnabled;
         }
 
         public void setEmailVerificationRequired(boolean emailVerificationRequired) {

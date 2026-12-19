@@ -70,6 +70,9 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request, HttpServletResponse response) {
+        if (!appProperties.getSecurity().isRegistrationEnabled()) {
+            throw new DomainException("REGISTRATION_CLOSED", "Esta es una demostración: no admite cuentas nuevas.", 403);
+        }
         if (request.role() == Role.ADMIN) {
             throw DomainException.badRequest("No puedes registrarte como administrador");
         }

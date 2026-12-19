@@ -46,6 +46,8 @@ app:
   leads:
     max-connections-per-hostelry: ${LEADS_MAX_CONNECTIONS:5}
     max-connections-per-need: ${LEADS_MAX_CONNECTIONS_PER_NEED:3}
+  demo:
+    seed: ${DEMO_SEED:false}
   ops:
     alert-email: ${OPS_ALERT_EMAIL:}
     backups-dir: ${OPS_BACKUPS_DIR:}

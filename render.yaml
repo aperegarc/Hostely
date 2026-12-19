@@ -32,6 +32,9 @@ services:
       - key: CORS_ALLOWED_ORIGINS
         sync: false
       # Demo: datos ficticios, sin altas nuevas ni correo real (el envío falla al momento y la app lo tolera).
+      # Carga los negocios ficticios la primera vez (solo con la base vacía).
+      - key: DEMO_SEED
+        value: "true"
       - key: REGISTRATION_ENABLED
         value: "false"
       - key: EMAIL_VERIFICATION_REQUIRED

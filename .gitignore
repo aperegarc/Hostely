@@ -35,7 +35,8 @@ npm-debug.log*
 yarn-error.log*
 
 # Test / coverage
-coverage/
+/coverage/
+frontend/coverage/
 *.exec
 .nyc_output/
 

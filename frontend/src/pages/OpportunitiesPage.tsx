@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api, errorMessage } from "../api/client";
 import type { PublicOpportunity, WalletResponse } from "../api/types";
 import { Icon } from "../components/Icon";
+import { LowBalanceNotice } from "../components/LowBalanceNotice";
 import { NeedQualifiers } from "../components/NeedQualifiers";
 import { MailDeliveryNote } from "../components/MailDeliveryNote";
 import { RatingView } from "../components/RatingStars";
@@ -94,6 +95,13 @@ export function OpportunitiesPage() {
       }
     >
       <ErrorBanner message={error} />
+      {wallet && requests.length > 0 && (
+        <LowBalanceNotice
+          balance={wallet.balance}
+          unlockCost={wallet.unlockCost}
+          freeUnlocks={wallet.featuredUnlocksFree}
+        />
+      )}
       {items.length === 0 && (
         <EmptyState title="No hay oportunidades compatibles ahora mismo">
           Define el escaparate y una zona de reparto para ver hosteleros de tu área.

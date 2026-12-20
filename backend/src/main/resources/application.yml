@@ -66,11 +66,13 @@ app:
   mail:
     from: ${MAIL_FROM:Hostely <noreply@hostely.local>}
     local-capture: ${MAIL_LOCAL_CAPTURE:true}
+    enabled: ${MAIL_ENABLED:true}
     inbox-url: ${MAIL_INBOX_URL:http://localhost:8025}
   security:
     allow-insecure-defaults: ${ALLOW_INSECURE_DEFAULTS:true}
     rate-limit-enabled: ${RATE_LIMIT_ENABLED:true}
     trust-forwarded-for: ${TRUST_FORWARDED_FOR:false}
+    client-ip-header: ${CLIENT_IP_HEADER:}
     open-api-enabled: ${SPRINGDOC_ENABLED:true}
     email-verification-required: ${EMAIL_VERIFICATION_REQUIRED:true}
     registration-enabled: ${REGISTRATION_ENABLED:true}

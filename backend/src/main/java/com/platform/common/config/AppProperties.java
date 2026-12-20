@@ -262,6 +262,8 @@ public class AppProperties {
     public static class Mail {
         private String from = "Hostely <noreply@hostely.local>";
         private boolean localCapture = true;
+        /** false mientras no haya proveedor de correo: la web no promete correos que no llegarían. */
+        private boolean enabled = true;
         private String inboxUrl = "http://localhost:8025";
 
         public String getFrom() {
@@ -280,6 +282,14 @@ public class AppProperties {
             this.localCapture = localCapture;
         }
 
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
         public String getInboxUrl() {
             return inboxUrl;
         }
@@ -296,9 +306,11 @@ public class AppProperties {
         private boolean allowInsecureDefaults = true;
         private boolean rateLimitEnabled = true;
         private boolean trustForwardedFor = false;
+        /** Cabecera con la IP del visitante cuando el último salto es un proxy común a todos (Vercel). */
+        private String clientIpHeader = "";
         private boolean openApiEnabled = true;
         private boolean emailVerificationRequired = true;
-        /** false en la demo pública: nadie puede crear cuentas ni dejar datos reales. */
+        /** false cierra las altas: nadie puede crear cuentas ni dejar datos reales. */
         private boolean registrationEnabled = true;
         private boolean cookieSecure = false;
         private String cookieName = "hostely_session";
@@ -318,6 +330,14 @@ public class AppProperties {
 
         public void setRateLimitEnabled(boolean rateLimitEnabled) {
             this.rateLimitEnabled = rateLimitEnabled;
+        }
+
+        public String getClientIpHeader() {
+            return clientIpHeader;
+        }
+
+        public void setClientIpHeader(String clientIpHeader) {
+            this.clientIpHeader = clientIpHeader;
         }
 
         public boolean isTrustForwardedFor() {

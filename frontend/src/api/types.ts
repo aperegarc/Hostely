@@ -8,6 +8,8 @@ export interface UserResponse {
   email: string;
   role: Role;
   status: UserStatus;
+  /** Cuenta de demostración: solo ve negocios ficticios. */
+  demo?: boolean;
 }
 
 export interface AuthResponse {

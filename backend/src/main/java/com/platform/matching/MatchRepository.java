@@ -104,7 +104,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
             JOIN distributors d ON d.id = ca.distributor_id
               AND d.status = 'ACTIVE'
               AND d.accepting_opportunities = TRUE
-            JOIN users du ON du.id = d.user_id AND du.status = 'ACTIVE'
+            JOIN users du ON du.id = d.user_id AND du.status = 'ACTIVE' AND du.demo = hu.demo
             JOIN distributor_establishment_types det
               ON det.distributor_id = d.id
              AND det.establishment_type_id = h.establishment_type_id
@@ -127,7 +127,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
             JOIN needs n ON n.status = 'ACTIVE' AND n.category_id = cac.category_id
             JOIN hostelries h ON h.id = n.hostelry_id AND h.status = 'ACTIVE'
              AND ST_Covers(ca.geom, h.location)
-            JOIN users hu ON hu.id = h.user_id AND hu.status = 'ACTIVE'
+            JOIN users hu ON hu.id = h.user_id AND hu.status = 'ACTIVE' AND hu.demo = du.demo
             JOIN distributor_establishment_types det
               ON det.distributor_id = d.id
              AND det.establishment_type_id = h.establishment_type_id

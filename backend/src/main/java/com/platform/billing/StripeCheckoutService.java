@@ -44,7 +44,7 @@ public class StripeCheckoutService {
         if (!appProperties.getStripe().isConfigured()) {
             throw DomainException.unprocessable(
                     "STRIPE_NOT_CONFIGURED",
-                    "Card payments are not configured in this environment"
+                    "La compra con tarjeta todavía no está activa. Pide créditos al equipo de Hostely."
             );
         }
         Distributor distributor = distributorService.requireMine(userId);

@@ -35,6 +35,10 @@ public class User {
     @Column(nullable = false, length = 32)
     private UserStatus status = UserStatus.ACTIVE;
 
+    /** Negocio ficticio: solo se cruza con otros ficticios. */
+    @Column(nullable = false)
+    private boolean demo;
+
     @Column(name = "gdpr_consent_at", nullable = false)
     private Instant gdprConsentAt;
 
@@ -96,6 +100,14 @@ public class User {
 
     public void setStatus(UserStatus status) {
         this.status = status;
+    }
+
+    public boolean isDemo() {
+        return demo;
+    }
+
+    public void setDemo(boolean demo) {
+        this.demo = demo;
     }
 
     public Instant getGdprConsentAt() {

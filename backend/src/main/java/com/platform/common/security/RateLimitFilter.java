@@ -24,6 +24,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final long FIFTEEN_MINUTES = TimeUnit.MINUTES.toMillis(15);
     private static final long HOUR = TimeUnit.HOURS.toMillis(1);
 
+    /**
+     * La cabecera de IP del visitante se puede falsificar llamando al API sin pasar por la web. Por eso el
+     * proxy común tiene su propio tope, más alto, que no se puede esquivar cambiando la cabecera.
+     */
+    private static final int SHARED_PROXY_FACTOR = 10;
+
     private final RateLimitService rateLimitService;
     private final AppProperties appProperties;
 
@@ -56,6 +62,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String userKey = currentUserKey(ip);
 
         if (!rateLimitService.tryAcquire("ip:" + ip, 180, MINUTE)) {
+            reject(response);
+            return;
+        }
+        if (!ip.equals(lastHop(request)) && !withinProxyLimits(lastHop(request), method, path)) {
             reject(response);
             return;
         }
@@ -148,7 +158,31 @@ public class RateLimitFilter extends OncePerRequestFilter {
         return ip;
     }
 
+    private boolean withinProxyLimits(String hop, String method, String path) {
+        if (!rateLimitService.tryAcquire("proxy:" + hop, 180 * SHARED_PROXY_FACTOR, MINUTE)) {
+            return false;
+        }
+        if (is(method, path, "POST", "/api/v1/auth/login")) {
+            return rateLimitService.tryAcquire("proxy-login:" + hop, 8 * SHARED_PROXY_FACTOR, FIFTEEN_MINUTES);
+        }
+        if (is(method, path, "POST", "/api/v1/auth/register")) {
+            return rateLimitService.tryAcquire("proxy-register:" + hop, 20 * SHARED_PROXY_FACTOR, HOUR);
+        }
+        return true;
+    }
+
     private String clientIp(HttpServletRequest request) {
+        String header = appProperties.getSecurity().getClientIpHeader();
+        if (header != null && !header.isBlank()) {
+            String value = request.getHeader(header);
+            if (value != null && !value.isBlank()) {
+                return value.split(",")[0].trim();
+            }
+        }
+        return lastHop(request);
+    }
+
+    private String lastHop(HttpServletRequest request) {
         if (appProperties.getSecurity().isTrustForwardedFor()) {
             String forwarded = request.getHeader("X-Forwarded-For");
             if (forwarded != null && !forwarded.isBlank()) {

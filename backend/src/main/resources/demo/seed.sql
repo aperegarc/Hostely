@@ -624,3 +624,5 @@ UPDATE users SET email='bar@hostely.test', password_hash='$2a$14$zOT8oku/5nbx4Fg
 UPDATE users SET email='distribuidor@hostely.test', password_hash='$2a$14$a9lYEwMdfHR.cJiq9ZGZq.ywAi2OoQdhgqwOdBf2IBo2.1GGvQwYq' WHERE email LIKE 'bebidas_lerez.%@sim.hostely.test';
 UPDATE hostelries SET email='bar@hostely.test' WHERE email LIKE 'tapas_nova.%@sim.hostely.test';
 UPDATE distributors SET email='distribuidor@hostely.test' WHERE email LIKE 'bebidas_lerez.%@sim.hostely.test';
+-- Todo lo que carga este fichero es ficticio: no se cruza con negocios reales (ver V22).
+UPDATE public.users SET demo = TRUE;

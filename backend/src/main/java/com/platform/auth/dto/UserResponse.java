@@ -10,9 +10,10 @@ public record UserResponse(
         UUID id,
         String email,
         Role role,
-        UserStatus status
+        UserStatus status,
+        boolean demo
 ) {
     public static UserResponse from(User user) {
-        return new UserResponse(user.getId(), user.getEmail(), user.getRole(), user.getStatus());
+        return new UserResponse(user.getId(), user.getEmail(), user.getRole(), user.getStatus(), user.isDemo());
     }
 }

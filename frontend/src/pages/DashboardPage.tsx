@@ -5,6 +5,7 @@ import type { HostelryMatch, HostelryPromotion, NeedResponse, PublicOpportunity,
 import { useAuth } from "../auth/AuthContext";
 import { AuthImage } from "../components/AuthImage";
 import { Icon } from "../components/Icon";
+import { LowBalanceNotice } from "../components/LowBalanceNotice";
 import { RatingView } from "../components/RatingStars";
 import { Badge, Card, EmptyState, Page, PrimaryButton, Skeleton, TextLink } from "../components/ui";
 import { needStatusLabel, todayLabel, distributorName } from "../lib/labels";
@@ -255,6 +256,13 @@ function DistributorDashboard() {
 
   return (
     <Page title="Resumen" subtitle="Primero las solicitudes: ahí sí tiene sentido gastar créditos.">
+      {wallet && (
+        <LowBalanceNotice
+          balance={wallet.balance}
+          unlockCost={wallet.unlockCost}
+          freeUnlocks={wallet.featuredUnlocksFree}
+        />
+      )}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <p className="text-sm font-semibold text-muted">Solicitudes de contacto</p>

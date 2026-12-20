@@ -71,7 +71,7 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request, HttpServletResponse response) {
         if (!appProperties.getSecurity().isRegistrationEnabled()) {
-            throw new DomainException("REGISTRATION_CLOSED", "Esta es una demostración: no admite cuentas nuevas.", 403);
+            throw new DomainException("REGISTRATION_CLOSED", "Ahora mismo no admitimos cuentas nuevas. Inténtalo más adelante.", 403);
         }
         if (request.role() == Role.ADMIN) {
             throw DomainException.badRequest("No puedes registrarte como administrador");
@@ -167,6 +167,13 @@ public class AuthService {
 
     @Transactional
     public void forgotPassword(String email) {
+        if (!appProperties.getMail().isEnabled()) {
+            throw new DomainException(
+                    "MAIL_DISABLED",
+                    "Todavía no enviamos correos, así que no puedes recuperar la contraseña desde aquí. Pide ayuda a quien te presentó Hostely.",
+                    503
+            );
+        }
         userRepository.findByEmailIgnoreCase(normalizeEmail(email)).ifPresent(user -> {
             if (user.getStatus() != UserStatus.SUSPENDED && user.getDeletedAt() == null) {
                 issueAndMail(user, AuthTokenPurpose.RESET_PASSWORD, ChronoUnit.HOURS, 2);

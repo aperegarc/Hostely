@@ -36,6 +36,8 @@ public interface PromotionRepository extends JpaRepository<Promotion, UUID> {
             JOIN distributors d ON d.id = p.distributor_id
             JOIN coverage_areas ca ON ca.distributor_id = d.id AND ca.active = TRUE
             JOIN hostelries h ON h.id = :hostelryId
+            JOIN users du ON du.id = d.user_id
+            JOIN users hu ON hu.id = h.user_id AND hu.demo = du.demo
             WHERE p.status = 'ACTIVE'
               AND p.starts_at <= :now
               AND p.ends_at > :now

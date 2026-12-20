@@ -12,7 +12,7 @@ app:
     rate-limit-enabled: true
     trust-forwarded-for: true
     open-api-enabled: false
-    email-verification-required: true
+    email-verification-required: ${EMAIL_VERIFICATION_REQUIRED:true}
     cookie-secure: true
   geo:
     restrict-to-launch-region: true

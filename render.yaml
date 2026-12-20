@@ -1,4 +1,4 @@
-# Demo pública en Render (plan gratuito): solo el API. La web va en Vercel y la base de datos en Supabase.
+# Versión pública en Render (plan gratuito): solo el API. La web va en Vercel y la base de datos en Supabase.
 # Render > New > Blueprint > este repositorio. Las variables con sync: false se rellenan a mano en Render.
 services:
   - type: web
@@ -9,7 +9,7 @@ services:
     rootDir: backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /actuator/health
-    autoDeploy: false
+    autoDeploy: true
     envVars:
       - key: PORT
         value: "8080"
@@ -31,11 +31,13 @@ services:
         sync: false
       - key: CORS_ALLOWED_ORIGINS
         sync: false
-      # Demo: datos ficticios, sin altas nuevas ni correo real (el envío falla al momento y la app lo tolera).
-      # Carga los negocios ficticios la primera vez (solo con la base vacía).
+      # Carga las cuentas de demostración la primera vez (solo con la base vacía). No se cruzan con las reales.
       - key: DEMO_SEED
         value: "true"
       - key: REGISTRATION_ENABLED
+        value: "true"
+      # Sin proveedor de correo: se entra nada más registrarse. Con correo, los dos a "true".
+      - key: MAIL_ENABLED
         value: "false"
       - key: EMAIL_VERIFICATION_REQUIRED
         value: "false"
@@ -43,6 +45,9 @@ services:
         value: localhost
       - key: SPRING_MAIL_PORT
         value: "1"
+      # Todas las visitas llegan por el proxy de Vercel: esta cabecera trae la IP de cada una.
+      - key: CLIENT_IP_HEADER
+        value: X-Vercel-Forwarded-For
       - key: MAIL_LOCAL_CAPTURE
         value: "false"
       # 512 MB de RAM en el plan gratuito.

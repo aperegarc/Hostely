@@ -52,6 +52,7 @@ export function App() {
       <Route path="/legal/:slug" element={<LegalPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/app" element={<AppShell />}>
+          <Route index element={<Navigate to="/app/dashboard" replace />} />
           <Route element={<ProfileGate />}>
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="profile" element={<ProfilePage />} />
@@ -79,6 +80,7 @@ export function App() {
           </Route>
         </Route>
       </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.test.context.TestPropertySource;
@@ -53,6 +54,8 @@ class LeadQualityTest extends AbstractIntegrationTest {
     MockMvc mockMvc;
     @Autowired
     ObjectMapper objectMapper;
+    @Autowired
+    JdbcTemplate jdbcTemplate;
     @MockitoBean
     JavaMailSender mailSender;
 
@@ -142,6 +145,44 @@ class LeadQualityTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk());
         assertThat(getJson(first, "/api/v1/distributor/opportunities/" + firstMatch).get("outcome").asText())
                 .isEqualTo("WON");
+    }
+
+    /** Los negocios ficticios de la demo no se cruzan con los reales, llegue quien llegue primero. */
+    @Test
+    void demoBusinessesNeverMeetRealOnes() throws Exception {
+        String hostelero = AuthSupport.registerAndToken(
+                mockMvc, objectMapper, AuthSupport.uniqueEmail("real"), Role.HOSTELER);
+        String categoria = idByCode(getJson(hostelero, "/api/v1/catalog/categories"), "BEBIDAS");
+        String tipo = idByCode(getJson(hostelero, "/api/v1/catalog/establishment-types"), "RESTAURANTE");
+        upsertHostelry(hostelero, tipo);
+
+        String demoBeforeId = setUpDistributor(demoDistributor(), categoria, tipo);
+        String realId = setUpDistributor(AuthSupport.registerAndToken(
+                mockMvc, objectMapper, AuthSupport.uniqueEmail("real-d"), Role.DISTRIBUTOR), categoria, tipo);
+
+        MvcResult created = mockMvc.perform(post("/api/v1/needs")
+                        .header("Authorization", "Bearer " + hostelero)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                Map.of("categoryId", categoria, "title", "Refrescos"))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String needId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asText();
+        mockMvc.perform(post("/api/v1/needs/" + needId + "/activate").header("Authorization", "Bearer " + hostelero))
+                .andExpect(status().isOk());
+
+        // Distribuidor ficticio que define su zona cuando la necesidad real ya está publicada.
+        String demoAfterId = setUpDistributor(demoDistributor(), categoria, tipo);
+
+        List<String> seen = getJson(hostelero, "/api/v1/hostelries/me/matches").findValuesAsText("id");
+        assertThat(seen).contains(realId).doesNotContain(demoBeforeId, demoAfterId);
+    }
+
+    private String demoDistributor() throws Exception {
+        String email = AuthSupport.uniqueEmail("ficticio");
+        String token = AuthSupport.registerAndToken(mockMvc, objectMapper, email, Role.DISTRIBUTOR);
+        jdbcTemplate.update("UPDATE users SET demo = TRUE WHERE email = ?", email);
+        return token;
     }
 
     private void upsertHostelry(String token, String typeId) throws Exception {

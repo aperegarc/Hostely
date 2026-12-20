@@ -2,7 +2,6 @@
 
 interface ImportMetaEnv {
   readonly VITE_API_URL?: string;
-  readonly VITE_DEMO?: string;
   readonly VITE_LEGAL_NAME?: string;
   readonly VITE_LEGAL_NIF?: string;
   readonly VITE_LEGAL_ADDRESS?: string;

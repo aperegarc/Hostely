@@ -4,7 +4,6 @@ import { errorMessage } from "../api/client";
 import type { Role } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { AuthLayout } from "../components/AuthLayout";
-import { DEMO_MODE } from "../lib/demo";
 import { Icon } from "../components/Icon";
 import { ErrorBanner, Field, Form, PrimaryButton, inputClass } from "../components/ui";
 
@@ -32,23 +31,6 @@ export function RegisterPage() {
     } catch (err) {
       setError(errorMessage(err, "No se pudo registrar"));
     }
-  }
-
-  if (DEMO_MODE) {
-    return (
-      <AuthLayout variant="register">
-        <div className="mx-auto w-full max-w-xl rounded-xl border border-line bg-surface p-6 shadow-soft md:p-8">
-          <h2 className="font-serif text-2xl font-semibold text-ink">Esto es una demostración</h2>
-          <p className="mt-3 text-sm leading-6 text-muted">
-            Todavía no admitimos cuentas nuevas: los negocios que ves son ficticios. Si quieres usar Hostely cuando abra en
-            Vigo y Pontevedra, díselo a quien te la está enseñando y te avisamos.
-          </p>
-          <Link to="/login" className="mt-6 inline-flex rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white">
-            Entrar con una cuenta de demo
-          </Link>
-        </div>
-      </AuthLayout>
-    );
   }
 
   return (

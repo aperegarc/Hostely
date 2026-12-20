@@ -1,11 +1,12 @@
-import { DEMO_MODE } from "../lib/demo";
+import { useAuth } from "../auth/AuthContext";
 
-/** Franja fina arriba del todo en la demo pública, para que nadie la confunda con la app real. */
+/** Franja arriba del todo en las cuentas de demostración, para que nadie tome sus negocios por reales. */
 export function DemoBanner() {
-  if (!DEMO_MODE) return null;
+  const { user } = useAuth();
+  if (!user?.demo) return null;
   return (
     <div className="bg-ink px-4 py-1.5 text-center text-xs font-medium text-white">
-      Demostración de Hostely · todos los negocios y datos son ficticios
+      Cuenta de demostración · los negocios y datos que ves son ficticios
     </div>
   );
 }

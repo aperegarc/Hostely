@@ -3,16 +3,21 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api, errorMessage } from "../api/client";
 import type { CreditPackage, CreditTransaction, WalletResponse } from "../api/types";
 import { Icon } from "../components/Icon";
-import { EmptyState, ErrorBanner, PrimaryButton, Skeleton } from "../components/ui";
+import { LowBalanceNotice } from "../components/LowBalanceNotice";
+import { EmptyState, ErrorBanner, PrimaryButton, SecondaryButton, Skeleton } from "../components/ui";
+import { packSaving, pricePerCredit, transactionsToCsv, typeLabel } from "../lib/credits";
 
-function typeLabel(type: string): string {
-  if (type === "GRANT") return "Otorgado";
-  if (type === "UNLOCK") return "Conexión aceptada";
-  if (type === "REFUND") return "Devolución";
-  if (type === "PURCHASE") return "Compra";
-  if (type === "PROMO") return "Vitrina destacada";
-  if (type === "ADJUSTMENT") return "Ajuste";
-  return type;
+const euro = (amount: number) => amount.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
+
+function downloadCsv(txs: CreditTransaction[]) {
+  // The BOM makes Excel read the accents as UTF-8.
+  const blob = new Blob(["﻿", transactionsToCsv(txs)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `movimientos-creditos-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 function txIcon(type: string): string {
@@ -90,7 +95,7 @@ export function CreditsPage() {
           Panel de créditos
         </h1>
         <p className="mt-2 max-w-2xl text-muted">
-          Un crédito abre un cliente. Compra un pack con tarjeta o pide un grant a un administrador en local.
+          Un crédito abre un cliente. Compra un pack con tarjeta o pide créditos a un administrador.
         </p>
         {paid && (
           <p className="mt-3 rounded-lg border border-line bg-ok-bg px-4 py-3 text-sm text-ok">
@@ -103,6 +108,16 @@ export function CreditsPage() {
           </p>
         )}
         <ErrorBanner message={error} />
+        {wallet && (
+          <div className="mt-3">
+            <LowBalanceNotice
+              balance={wallet.balance}
+              unlockCost={wallet.unlockCost}
+              freeUnlocks={wallet.featuredUnlocksFree}
+              showLink={false}
+            />
+          </div>
+        )}
       </header>
 
       <div className="flex flex-col gap-8 md:col-span-8">
@@ -123,7 +138,7 @@ export function CreditsPage() {
             Destacar cuesta {wallet?.adCost ?? 10} créditos y dura {wallet?.adDurationDays ?? 7} días: los hosteleros ven la oferta, no tu teléfono, y las conexiones de esa semana van incluidas.
           </p>
           <div className="relative z-10 mt-6">
-            <p className="text-sm text-muted">Elige un pack a la derecha para pagar con tarjeta.</p>
+            <p className="text-sm text-muted">Elige un pack en la vitrina de packs para pagar con tarjeta.</p>
           </div>
           <p className="relative z-10 mt-4 text-sm">
             <Link className="font-semibold text-primary hover:underline" to="/app/ads">Destacar en vitrina de hosteleros</Link>
@@ -133,6 +148,9 @@ export function CreditsPage() {
         <section className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-soft">
           <div className="flex items-center justify-between border-b border-line bg-surface-bright p-6">
             <h3 className="font-serif text-xl font-semibold text-ink">Movimientos</h3>
+            {txs.length > 0 && (
+              <SecondaryButton onClick={() => downloadCsv(txs)}>Descargar CSV</SecondaryButton>
+            )}
           </div>
           {txs.length === 0 ? (
             <div className="p-6">
@@ -220,6 +238,14 @@ export function CreditsPage() {
                   {packPrice(pack) && (
                     <p className="mt-2 text-sm font-semibold text-ink">
                       {packPrice(pack)} <span className="font-normal text-muted">+ IVA · con factura</span>
+                    </p>
+                  )}
+                  {pricePerCredit(pack) !== null && (
+                    <p className="text-sm text-muted">
+                      {euro(pricePerCredit(pack)!)} por crédito
+                      {packSaving(pack, packs) !== null && (
+                        <strong className="ml-1 text-ok">· ahorras un {packSaving(pack, packs)} %</strong>
+                      )}
                     </p>
                   )}
                   <div className="mt-3">
